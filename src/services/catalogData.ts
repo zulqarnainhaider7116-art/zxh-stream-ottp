@@ -31,6 +31,7 @@ export interface MediaItem {
   isFeatured?: boolean;
   isTrending?: boolean;
   seasons?: number;
+  imdbId?: string;
   episodes?: EpisodeItem[];
 }
 
