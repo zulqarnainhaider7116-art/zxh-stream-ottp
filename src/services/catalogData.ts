@@ -91,13 +91,10 @@ export const GENERATED_IMAGES = {
   albumMidnightEchoes: '/src/assets/images/album_midnight_echoes_1796966403246.jpg',
 };
 
-const MUX_TEST_HLS = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-const TEARS_OF_STEEL_MP4 =
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4';
-const SINTEL_MP4 =
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4';
-const BIG_BUCK_BUNNY_MP4 =
-  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+const MUX_TEST_HLS = '';
+const TEARS_OF_STEEL_MP4 = '';
+const SINTEL_MP4 = '';
+const BIG_BUCK_BUNNY_MP4 = '';
 
 export const MOVIES_CATALOG: MediaItem[] = [
   {
