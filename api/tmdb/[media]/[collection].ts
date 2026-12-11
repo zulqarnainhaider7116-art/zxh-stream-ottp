@@ -63,6 +63,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const params = new URLSearchParams({ api_key: apiKey, language: 'en-US', page: '1' });
   if (query) params.set('query', query);
   if (genre) params.set('with_genres', genre);
+  if (collection === 'details') params.set('append_to_response', 'external_ids');
   if (collection === 'discover') params.set('sort_by', 'popularity.desc');
 
   try {
