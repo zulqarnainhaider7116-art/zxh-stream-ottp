@@ -8,7 +8,7 @@ type ApiResponse = {
 const allowedMedia = new Set(['movie', 'tv']);
 const allowedCollections = new Set([
   'popular', 'top_rated', 'now_playing', 'upcoming', 'trending',
-  'airing_today', 'on_the_air', 'search', 'discover', 'details',
+  'airing_today', 'on_the_air', 'search', 'discover', 'details', 'season',
 ]);
 
 function one(value: string | string[] | undefined): string {
@@ -38,13 +38,23 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     res.status(400).json({ error: 'Search query is required.' });
     return;
   }
+  const seasonNumber = one(req.query.season).trim();
+  if (collection === 'season' && (!/^\d+$/.test(id) || !/^\d+$/.test(seasonNumber))) {
+    res.status(400).json({ error: 'A valid TV id and season number are required.' });
+    return;
+  }
   if (collection === 'details' && !/^\d+$/.test(id)) {
     res.status(400).json({ error: 'A valid TMDB id is required.' });
     return;
   }
 
   let endpoint: string;
-  if (collection === 'details') endpoint = `${media}/${id}`;
+  if (collection === 'season' && media !== 'tv') {
+    res.status(400).json({ error: 'Season episodes are only available for TV series.' });
+    return;
+  }
+  if (collection === 'season') endpoint = `tv/${id}/season/${seasonNumber}`;
+  else if (collection === 'details') endpoint = `${media}/${id}`;
   else if (collection === 'trending') endpoint = 'trending/all/week';
   else if (collection === 'search') endpoint = `search/${media}`;
   else if (collection === 'discover') endpoint = `discover/${media}`;
