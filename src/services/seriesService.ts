@@ -1,4 +1,4 @@
-import { SERIES_CATALOG, type MediaItem } from './catalogData';
+import type { MediaItem } from './catalogData';
 import { getTmdbCollection } from './tmdbService';
 
 export async function getSeries(genre?: string, collection = 'popular'): Promise<MediaItem[]> {
@@ -9,7 +9,6 @@ export async function getSeries(genre?: string, collection = 'popular'): Promise
     // Graceful fallback when the TMDB key is not configured.
   }
   if (!genre || genre === 'All') return [];
-  const lower = genre.toLowerCase();
   return [];
 }
 
@@ -18,7 +17,5 @@ export async function getSeriesById(id: string): Promise<MediaItem | undefined> 
 }
 
 export function getSeriesGenres(): string[] {
-  const set = new Set<string>(['All']);
-  SERIES_CATALOG.forEach((s) => s.genres.forEach((g) => set.add(g)));
-  return Array.from(set);
+  return ['All', 'Action & Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family', 'Kids', 'Mystery', 'News', 'Reality', 'Sci-Fi & Fantasy', 'Soap', 'Talk', 'War & Politics', 'Western'];
 }
