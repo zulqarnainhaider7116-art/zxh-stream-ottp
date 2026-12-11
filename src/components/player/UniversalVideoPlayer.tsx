@@ -267,7 +267,7 @@ export function UniversalVideoPlayer({
         {!playback.url && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/90 p-6 text-center text-white">
             <p className="font-display text-lg font-bold">{dynamicLoading ? 'Finding a playable source…' : dynamicError ? 'Server unavailable' : 'Stream not configured'}</p>
-            <p className="max-w-md text-sm text-slate-300">{dynamicError || 'This title has no connected playback source on the selected server. Choose another server or connect a source you are authorized to use.'}</p>
+            <p className="max-w-md text-sm text-slate-300">{(activeServerId === 'autoembed' || activeServerId === '2embed') && !imdbId ? 'This server needs an IMDb ID, which is not available for this title. Select another numbered server.' : dynamicError || 'This title has no connected playback source on the selected server. Choose another server or connect a source you are authorized to use.'}</p>
           </div>
         )}
 
