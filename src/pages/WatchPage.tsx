@@ -19,7 +19,7 @@ import {
 } from '../services/catalogData';
 import { getLiveSports } from '../services/sportsService';
 import { formatRuntimeMinutes } from '../utils/formatters';
-import { getTmdbDetails } from '../services/tmdbService';
+import { getTmdbDetails, getTmdbSeasonEpisodes } from '../services/tmdbService';
 
 export function WatchPage() {
   const { type = 'movie', id = '' } = useParams<{ type: MediaType; id: string }>();
@@ -31,6 +31,7 @@ export function WatchPage() {
     SPORTS_MATCHES_SEED.find((s) => s.id === id)
   );
   const [selectedSeason, setSelectedSeason] = useState(1);
+  const [seasonLoading, setSeasonLoading] = useState(false);
 
   useEffect(() => {
     if (type !== 'sports') return;
@@ -57,10 +58,23 @@ export function WatchPage() {
 
   const vodItem = localVodItem || remoteVodItem;
 
+  useEffect(() => {
+    if (type !== 'series' || localVodItem || !/^\\d+$/.test(id)) return;
+    let active = true;
+    setSeasonLoading(true);
+    getTmdbSeasonEpisodes(id, selectedSeason).then((episodes) => {
+      if (!active) return;
+      setRemoteVodItem((current) => current ? { ...current, episodes } : current);
+    }).catch(() => {
+      if (active) setRemoteVodItem((current) => current ? { ...current, episodes: [] } : current);
+    }).finally(() => { if (active) setSeasonLoading(false); });
+    return () => { active = false; };
+  }, [type, id, localVodItem, selectedSeason]);
+
   const liveChannel: LiveChannel | undefined =
     type === 'live' ? LIVE_CHANNELS_CATALOG.find((c) => c.id === id) : undefined;
 
-  const availableSeasons = Array.from(new Set((vodItem?.episodes || []).map((ep) => ep.season))).sort((a, b) => a - b);
+  const availableSeasons = Array.from({ length: Math.max(1, vodItem?.seasons || 1) }, (_, index) => index + 1);
   const seasonEpisodes = (vodItem?.episodes || []).filter((ep) => ep.season === selectedSeason);
   const activeEpisode: EpisodeItem | undefined =
     vodItem?.episodes?.find((e) => e.id === episodeParam) || seasonEpisodes[0] || vodItem?.episodes?.[0];
@@ -221,7 +235,11 @@ export function WatchPage() {
               </div>
             </div>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {seasonEpisodes.map((ep) => {
+              {seasonLoading ? (
+                <p className="col-span-full py-5 text-center text-sm text-slate-500">Loading season {selectedSeason} episodes…</p>
+              ) : seasonEpisodes.length === 0 ? (
+                <p className="col-span-full py-5 text-center text-sm text-slate-500">No episode details are available for this season yet.</p>
+              ) : seasonEpisodes.map((ep) => {
                 const isSelected = ep.id === activeEpisode?.id;
                 return (
                   <button
