@@ -32,6 +32,7 @@ export function WatchPage() {
   );
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [seasonLoading, setSeasonLoading] = useState(false);
+  const [loadedSeasonKey, setLoadedSeasonKey] = useState('');
 
   useEffect(() => {
     if (type !== 'sports') return;
@@ -59,7 +60,7 @@ export function WatchPage() {
   const vodItem = localVodItem || remoteVodItem;
 
   useEffect(() => {
-    if (type !== 'series' || localVodItem || !/^\\d+$/.test(id)) return;
+    if (type !== 'series' || localVodItem || !/^\\d+$/.test(id) || !remoteVodItem || loadedSeasonKey === `${id}:${selectedSeason}`) return;
     let active = true;
     setSeasonLoading(true);
     getTmdbSeasonEpisodes(id, selectedSeason).then((episodes) => {
@@ -67,9 +68,9 @@ export function WatchPage() {
       setRemoteVodItem((current) => current ? { ...current, episodes } : current);
     }).catch(() => {
       if (active) setRemoteVodItem((current) => current ? { ...current, episodes: [] } : current);
-    }).finally(() => { if (active) setSeasonLoading(false); });
+    }).finally(() => { if (active) { setSeasonLoading(false); setLoadedSeasonKey(`${id}:${selectedSeason}`); } });
     return () => { active = false; };
-  }, [type, id, localVodItem, selectedSeason]);
+  }, [type, id, localVodItem, selectedSeason, remoteVodItem, loadedSeasonKey]);
 
   const liveChannel: LiveChannel | undefined =
     type === 'live' ? LIVE_CHANNELS_CATALOG.find((c) => c.id === id) : undefined;
