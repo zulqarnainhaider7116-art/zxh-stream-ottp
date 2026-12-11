@@ -28,13 +28,17 @@ function mapEvent(event: any, category: string) {
 }
 
 async function fetchScoreboard(path: string, category: string) {
-  const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard`, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(7000),
-  });
-  if (!response.ok) return [];
-  const payload = await response.json();
-  return (Array.isArray(payload?.events) ? payload.events : []).map((event: any) => mapEvent(event, category));
+  try {
+    const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    return (Array.isArray(payload?.events) ? payload.events : []).map((event: any) => mapEvent(event, category));
+  } catch {
+    return [];
+  }
 }
 
 async function fetchCricketScoreboards() {
@@ -48,16 +52,20 @@ async function fetchCricketScoreboards() {
   const boards = await Promise.all(leagues.map(async (league: any) => {
     const id = String(league?.id || league?.slug || '');
     if (!id) return [];
-    const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/cricket/${encodeURIComponent(id)}/scoreboard`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!response.ok) return [];
-    const payload = await response.json();
-    return (Array.isArray(payload?.events) ? payload.events : []).map((event: any) => ({
-      ...mapEvent(event, 'Cricket'),
-      league: league?.name || event?.name || 'Cricket',
-    }));
+    try {
+      const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/cricket/${encodeURIComponent(id)}/scoreboard`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) return [];
+      const payload = await response.json();
+      return (Array.isArray(payload?.events) ? payload.events : []).map((event: any) => ({
+        ...mapEvent(event, 'Cricket'),
+        league: league?.name || event?.name || 'Cricket',
+      }));
+    } catch {
+      return [];
+    }
   }));
   return boards.flat();
 }
