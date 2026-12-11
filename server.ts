@@ -230,6 +230,43 @@ async function startServer() {
     }
   });
 
+  // Dynamic legacy XURVYNA stream resolver (same endpoint as Vercel function).
+  app.get('/api/davidcyril/watch', async (req: Request, res: Response) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 160) : '';
+    const tmdb = typeof req.query.tmdb === 'string' ? req.query.tmdb.trim() : '';
+    const type = req.query.type === 'tv' ? 'tv' : 'movie';
+    const season = typeof req.query.season === 'string' ? req.query.season : '1';
+    const episode = typeof req.query.episode === 'string' ? req.query.episode : '1';
+    if (!q || !/^\\d+$/.test(tmdb) || !/^\\d+$/.test(season) || !/^\\d+$/.test(episode)) {
+      res.status(400).json({ success: false, error: { message: 'A title, TMDB ID, season and episode are required.' } });
+      return;
+    }
+    try {
+      const url = new URL('/movies/watch', 'https://apis.davidcyril.name.ng');
+      url.searchParams.set('q', q);
+      url.searchParams.set('tmdb', tmdb);
+      url.searchParams.set('type', type);
+      url.searchParams.set('season', season);
+      url.searchParams.set('episode', episode);
+      const upstream = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(25000) });
+      const payload = await upstream.json().catch(() => null);
+      const raw = payload?.result?.streams;
+      const streams = raw && typeof raw === 'object'
+        ? Object.fromEntries(Object.entries(raw).filter(([, value]) => typeof value === 'string' && /^https?:\\/\\//i.test(value)))
+        : {};
+      if (!upstream.ok || payload?.success !== true || !Object.keys(streams).length) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(502).json({ success: false, error: { message: payload?.error?.message || 'No playable source was returned.' } });
+        return;
+      }
+      res.setHeader('Cache-Control', 'private, max-age=60');
+      res.json({ success: true, result: { streams } });
+    } catch {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(502).json({ success: false, error: { message: 'Could not connect to this streaming server. Try another server.' } });
+    }
+  });
+
   // Live sports scoreboard from ESPN public scoreboard feeds.
   app.get('/api/sports-live', async (_req: Request, res: Response) => {
     const feeds = [
