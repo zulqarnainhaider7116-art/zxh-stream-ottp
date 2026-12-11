@@ -136,10 +136,9 @@ export function WatchPage() {
           Back to {type === 'live' ? 'Live TV' : type === 'sports' ? 'Sports' : type === 'series' ? 'TV Series' : 'Movies'}
         </Link>
 
-        {(type === 'movie' || type === 'series') && <ServerSwitcher />}
       </div>
 
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="mx-auto w-full max-w-5xl space-y-4">
         <UniversalVideoPlayer
           mediaId={id}
           mediaType={type}
@@ -150,9 +149,59 @@ export function WatchPage() {
           primaryUrl={primaryUrl}
           fallbackMp4Url={fallbackMp4Url}
           isLive={isLive}
-          season={activeEpisode?.season || 1}
+          season={activeEpisode?.season || selectedSeason}
           episode={activeEpisode?.episode || 1}
         />
+
+        {(type === 'movie' || type === 'series') && (
+          <section aria-label="Playback selection" className="clay-card space-y-4 rounded-2xl p-4 sm:p-5">
+            {type === 'series' && vodItem && (
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-slate-600">
+                  <span className="shrink-0">Season</span>
+                  <select
+                    aria-label="Select season"
+                    value={selectedSeason}
+                    onChange={(event) => {
+                      setSelectedSeason(Number(event.target.value));
+                      setSearchParams({});
+                    }}
+                    className="min-h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 outline-none focus:border-blue-500"
+                  >
+                    {availableSeasons.map((season) => (
+                      <option key={season} value={season}>Season {season}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-slate-600">
+                  <span className="shrink-0">Episode</span>
+                  <select
+                    aria-label="Select episode"
+                    value={activeEpisode?.episode || 1}
+                    disabled={seasonLoading || seasonEpisodes.length === 0}
+                    onChange={(event) => {
+                      const episode = seasonEpisodes.find((item) => item.episode === Number(event.target.value));
+                      if (episode) setSearchParams({ ep: episode.id });
+                    }}
+                    className="min-h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 outline-none focus:border-blue-500 disabled:opacity-50"
+                  >
+                    {seasonEpisodes.length ? seasonEpisodes.map((episode) => (
+                      <option key={episode.id} value={episode.episode}>
+                        Episode {episode.episode}{episode.title ? ` · ${episode.title}` : ''}
+                      </option>
+                    )) : <option value={1}>{seasonLoading ? 'Loading episodes…' : 'Episodes unavailable'}</option>}
+                  </select>
+                </label>
+              </div>
+            )}
+
+            {(type === 'movie' || type === 'series') && (
+              <div className="border-t border-slate-100 pt-4">
+                <ServerSwitcher />
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       {/* Title & Metadata Card */}
@@ -218,58 +267,7 @@ export function WatchPage() {
           </div>
         </div>
 
-        {/* Episode Selector for Series */}
-        {type === 'series' && vodItem && (
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-base font-bold text-slate-900">Episodes</h2>
-              <div className="flex flex-wrap items-center gap-2">
-                {availableSeasons.map((season) => (
-                  <button key={season} type="button" onClick={() => {
-                    setSelectedSeason(season);
-                    setSearchParams({});
-                  }} className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${selectedSeason === season ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
-                    Season {season}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {seasonLoading ? (
-                <p className="col-span-full py-5 text-center text-sm text-slate-500">Loading season {selectedSeason} episodes…</p>
-              ) : seasonEpisodes.length === 0 ? (
-                <p className="col-span-full py-5 text-center text-sm text-slate-500">No episode details are available for this season yet.</p>
-              ) : seasonEpisodes.map((ep) => {
-                const isSelected = ep.id === activeEpisode?.id;
-                return (
-                  <button
-                    key={ep.id}
-                    type="button"
-                    onClick={() => setSearchParams({ ep: ep.id })}
-                    className={`rounded-2xl border p-3.5 text-left transition-all ${
-                      isSelected
-                        ? 'border-blue-600 bg-blue-50/70'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs font-semibold text-blue-600 tabular-nums">
-                      <span>
-                        S{ep.season} · E{ep.episode}
-                      </span>
-                      <span>{ep.durationMinutes}m</span>
-                    </div>
-                    <p className="mt-1 font-display text-sm font-bold text-slate-900">
-                      {ep.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500">
-                      {ep.synopsis}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+
       </section>
 
       {/* Recommendations */}
