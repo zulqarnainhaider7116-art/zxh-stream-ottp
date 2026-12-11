@@ -4,7 +4,7 @@ import { usePlayer } from '../../context/PlayerContext';
 import { useWatchlist } from '../../context/WatchlistContext';
 import { useHlsStream } from '../../hooks/useHlsStream';
 import type { MediaType } from '../../services/catalogData';
-import { resolvePlaybackStream } from '../../utils/streamResolver';
+import { detectStreamKind, resolvePlaybackStream } from '../../utils/streamResolver';
 import { PlayerControls } from './PlayerControls';
 
 interface UniversalVideoPlayerProps {
@@ -45,6 +45,9 @@ export function UniversalVideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [dynamicLoading, setDynamicLoading] = useState(false);
+  const [dynamicError, setDynamicError] = useState('');
+  const [dynamicUrl, setDynamicUrl] = useState('');
 
   const savedEntry = useMemo(
     () => continueWatching.find((c) => c.id === mediaId),
@@ -65,10 +68,55 @@ export function UniversalVideoPlayer({
     [primaryUrl, fallbackMp4Url, activeServerId, mediaId, mediaType, season, episode]
   );
 
+  useEffect(() => {
+    if (activeServerId !== 'dynamic' || (mediaType !== 'movie' && mediaType !== 'series')) {
+      setDynamicLoading(false);
+      setDynamicError('');
+      setDynamicUrl('');
+      return;
+    }
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      q: title,
+      tmdb: mediaId,
+      type: mediaType === 'series' ? 'tv' : 'movie',
+      season: String(season),
+      episode: String(episode),
+    });
+    setDynamicLoading(true);
+    setDynamicError('');
+    setDynamicUrl('');
+    fetch(`/api/davidcyril/watch?${params.toString()}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || payload?.success !== true) {
+          throw new Error(payload?.error?.message || 'This server could not find a playable source.');
+        }
+        const streams = Object.entries(payload?.result?.streams || {})
+          .filter(([, url]) => typeof url === 'string' && /^https?:\\/\\//i.test(url))
+          .map(([label, url]) => ({ label, url: String(url) }));
+        if (!streams.length) throw new Error('No playable source was returned.');
+        setDynamicUrl(streams[0].url);
+      })
+      .catch((reason) => {
+        if (reason?.name !== 'AbortError') {
+          setDynamicError(reason instanceof Error ? reason.message : 'Streaming server is unavailable.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDynamicLoading(false);
+      });
+    return () => controller.abort();
+  }, [activeServerId, mediaId, mediaType, title, season, episode]);
+
+  const playback = activeServerId === 'dynamic'
+    ? { url: dynamicUrl, kind: dynamicUrl ? detectStreamKind(dynamicUrl) : 'embed' as const, proxied: false, serverId: activeServerId }
+    : resolved;
+
   const { levels, currentLevel, selectQuality, isLoading, error } = useHlsStream({
     videoRef,
-    src: resolved.url,
-    kind: resolved.kind,
+    src: playback.url,
+    kind: playback.kind,
     autoPlay: false,
     startAtSeconds: isLive ? 0 : savedEntry?.progressSeconds || 0,
   });
@@ -196,9 +244,9 @@ export function UniversalVideoPlayer({
       className="relative overflow-hidden rounded-3xl bg-slate-950 shadow-2xl"
     >
       <div className="relative aspect-video w-full">
-        {resolved.kind === 'embed' ? (
+        {playback.kind === 'embed' ? (
           <iframe
-            src={resolved.url}
+            src={playback.url}
             title={title}
             allowFullScreen
             className="h-full w-full border-0"
@@ -213,14 +261,14 @@ export function UniversalVideoPlayer({
           />
         )}
 
-        {!resolved.url && (
+        {!playback.url && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/90 p-6 text-center text-white">
-            <p className="font-display text-lg font-bold">Stream not configured</p>
-            <p className="max-w-md text-sm text-slate-300">This title has no authorized playback source connected yet. Add a licensed HLS, MP4, or embed URL to enable playback.</p>
+            <p className="font-display text-lg font-bold">{dynamicLoading ? 'Finding a playable source…' : dynamicError ? 'Server unavailable' : 'Stream not configured'}</p>
+            <p className="max-w-md text-sm text-slate-300">{dynamicError || 'This title has no connected playback source on the selected server. Choose another server or connect a source you are authorized to use.'}</p>
           </div>
         )}
 
-        {isLoading && resolved.url && resolved.kind !== 'embed' && (
+        {(dynamicLoading || (isLoading && playback.url && playback.kind !== 'embed')) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
             <div className="flex items-center gap-2.5 rounded-full bg-slate-900/85 px-4 py-2 text-xs font-semibold text-white">
               <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
@@ -229,9 +277,9 @@ export function UniversalVideoPlayer({
           </div>
         )}
 
-        {error && (
+        {(error || dynamicError) && playback.url && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 p-6 text-center text-white">
-            <p className="font-display text-base font-bold">{error}</p>
+            <p className="font-display text-base font-bold">{error || dynamicError}</p>
             <button
               type="button"
               onClick={() => setActiveServerId('srv-mp4-direct')}
@@ -243,7 +291,7 @@ export function UniversalVideoPlayer({
           </div>
         )}
 
-        {resolved.url && resolved.kind !== 'embed' && (
+        {playback.url && playback.kind !== 'embed' && (
           <div className="absolute inset-x-0 bottom-0">
             <PlayerControls
               isPlaying={isPlaying}
