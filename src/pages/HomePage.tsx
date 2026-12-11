@@ -28,6 +28,7 @@ export function HomePage() {
   const [upcomingMovies, setUpcomingMovies] = useState<MediaItem[]>([]);
   const [popularSeries, setPopularSeries] = useState<MediaItem[]>([]);
   const [airingSeries, setAiringSeries] = useState<MediaItem[]>([]);
+  const [extraShelves, setExtraShelves] = useState<Array<{ title: string; items: MediaItem[] }>>([]);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +59,27 @@ export function HomePage() {
       load('movie', 'upcoming', setUpcomingMovies),
       load('tv', 'popular', setPopularSeries),
       load('tv', 'on_the_air', setAiringSeries),
+      (async () => {
+        const definitions: Array<{ title: string; media: 'movie' | 'tv'; genre?: string; language?: string }> = [
+          { title: 'Action & Adventure', media: 'movie', genre: '28,12' },
+          { title: 'Comedy Collection', media: 'movie', genre: '35' },
+          { title: 'Horror Collection', media: 'movie', genre: '27' },
+          { title: 'Romance Collection', media: 'movie', genre: '10749' },
+          { title: 'Animation Collection', media: 'movie', genre: '16' },
+          { title: 'Family Collection', media: 'movie', genre: '10751' },
+          { title: 'Crime & Mystery', media: 'movie', genre: '80,9648' },
+          { title: 'Sci-Fi & Fantasy', media: 'movie', genre: '878,14' },
+          { title: 'Hindi Movies', media: 'movie', language: 'hi' },
+          { title: 'Korean Series', media: 'tv', language: 'ko' },
+          { title: 'Turkish Series', media: 'tv', language: 'tr' },
+          { title: 'Japanese Anime', media: 'tv', genre: '16', language: 'ja' },
+        ];
+        const rows = await Promise.all(definitions.map(async (d) => {
+          try { return { title: d.title, items: await getTmdbCollection(d.media, 'discover', d.genre, d.language) }; }
+          catch { return { title: d.title, items: [] as MediaItem[] }; }
+        }));
+        if (active) setExtraShelves(rows.filter((row) => row.items.length));
+      })(),
     ]).then(() => undefined);
 
     return () => { active = false; };
@@ -83,6 +105,7 @@ export function HomePage() {
       <TrendingCarousel title="Coming Soon" items={upcomingMovies} seeAllTo="/movies" />
       <TrendingCarousel title="Popular TV Series" items={popularSeries} seeAllTo="/series" />
       <TrendingCarousel title="Currently Airing Series" items={airingSeries} seeAllTo="/series" />
+      {extraShelves.map((shelf) => <TrendingCarousel key={shelf.title} title={shelf.title} items={shelf.items} seeAllTo={shelf.title.includes('Series') || shelf.title.includes('Anime') ? '/series' : '/movies'} />)}
 
       {LIVE_CHANNELS_CATALOG.some((channel) => Boolean(channel.streamUrl)) && <section aria-label="Live TV Channels">
         <div className="mb-3.5 flex items-center justify-between">
