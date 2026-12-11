@@ -60,7 +60,10 @@ export async function getTmdbCollection(
   genreId?: string,
 ): Promise<MediaItem[]> {
   const params = new URLSearchParams();
-  if (genreId && genreId !== 'All') {\n    const match = Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase());\n    if (match) params.set('genre', match[0]);\n  }
+  if (genreId && genreId !== 'All') {
+    const match = Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase());
+    if (match) params.set('genre', match[0]);
+  }
   const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
   if (!response.ok) throw new Error((await response.json()).error || 'TMDB request failed');
   const payload = await response.json();
@@ -70,7 +73,7 @@ export async function getTmdbCollection(
 }
 
 export async function getTmdbDetails(media: 'movie' | 'tv', id: string): Promise<MediaItem | undefined> {
-  if (!/^\\d+$/.test(id)) return undefined;
+  if (!/^[0-9]+$/.test(id)) return undefined;
   const response = await fetch(`/api/tmdb/${media}/details?id=${encodeURIComponent(id)}`);
   if (!response.ok) return undefined;
   return mapTmdbItem(await response.json(), media);
