@@ -95,7 +95,7 @@ export function tmdbType(type: MediaType): 'movie' | 'tv' {
 
 
 export async function getTmdbSeasonEpisodes(id: string, season: number) {
-  if (!/^\\d+$/.test(id)) return [];
+  if (!/^[0-9]+$/.test(id)) return [];
   const response = await fetch(`/api/tmdb/tv/season?id=${encodeURIComponent(id)}&season=${season}`);
   if (!response.ok) throw new Error('Unable to load this season');
   const payload = await response.json();
