@@ -17,7 +17,7 @@ export function buildProxiedStreamUrl(rawUrl: string): string {
   return `${API_CONFIG.endpoints.streamProxy}?url=${encodeURIComponent(rawUrl)}`;
 }
 
-export function buildProviderUrl(serverId: string, id: string, type: MediaType, season = 1, episode = 1): string {
+export function buildProviderUrl(serverId: string, id: string, type: MediaType, season = 1, episode = 1, imdbId = ''): string {
   if (type === 'sports' || type === 'live') return '';
   const tv = type === 'series';
   const s = Math.max(1, season), e = Math.max(1, episode);
@@ -32,9 +32,9 @@ export function buildProviderUrl(serverId: string, id: string, type: MediaType, 
     case 'anyplay': return tv ? `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}` : `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}`;
     case 'multiembed': return `https://multiembed.mov/?video_id=${id}&tmdb=1${tv ? `&s=${s}&e=${e}` : ''}`;
     case 'vidsrcme': return tv ? `https://vidsrcme.su/embed/tv/${id}/${s}/${e}` : `https://vidsrcme.su/embed/movie/${id}`;
-    // These two providers require an IMDb ID; TMDB IDs are not interchangeable.
-    case 'autoembed':
-    case '2embed':
+    case 'autoembed': return imdbId ? (tv ? `https://autoembed.co/tv/imdb/${imdbId}-${s}-${e}` : `https://autoembed.co/movie/imdb/${imdbId}`) : '';
+    case '2embed': return imdbId ? (tv ? `https://www.2embed.cc/embedtv/${imdbId}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${imdbId}`) : '';
+    // The dynamic resolver uses the legacy XURVYNA API route.
     case 'dynamic':
     default: return '';
   }
@@ -42,15 +42,15 @@ export function buildProviderUrl(serverId: string, id: string, type: MediaType, 
 
 export function resolvePlaybackStream(options: {
   primaryUrl?: string; fallbackMp4Url?: string; serverId: string;
-  mediaId?: string; mediaType?: MediaType; season?: number; episode?: number;
+  mediaId?: string; mediaType?: MediaType; season?: number; episode?: number; imdbId?: string;
 }): ResolvedStream {
-  const { primaryUrl = '', fallbackMp4Url = '', serverId, mediaId = '', mediaType = 'movie', season = 1, episode = 1 } = options;
+  const { primaryUrl = '', fallbackMp4Url = '', serverId, mediaId = '', mediaType = 'movie', season = 1, episode = 1, imdbId = '' } = options;
   if (serverId === 'srv-mp4-direct') return { url: fallbackMp4Url, kind: 'mp4', proxied: false, serverId };
   if (serverId === 'srv-proxy-relay') {
     const kind = detectStreamKind(primaryUrl);
     return { url: kind === 'embed' ? primaryUrl : buildProxiedStreamUrl(primaryUrl), kind, proxied: kind !== 'embed', serverId };
   }
-  const providerUrl = buildProviderUrl(serverId, mediaId, mediaType, season, episode);
+  const providerUrl = buildProviderUrl(serverId, mediaId, mediaType, season, episode, imdbId);
   if (providerUrl) return { url: providerUrl, kind: 'embed', proxied: false, serverId };
   const kind = detectStreamKind(primaryUrl);
   return { url: primaryUrl || API_CONFIG.defaultHlsStream, kind, proxied: false, serverId };
