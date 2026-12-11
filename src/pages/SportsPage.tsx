@@ -3,14 +3,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { LiveScoreboardBanner } from '../components/live/LiveScoreboardBanner';
 import { SportsMatchCard } from '../components/live/SportsMatchCard';
 import { SkeletonCard } from '../components/ui/SkeletonCard';
-import { SPORTS_MATCHES_SEED, type SportsMatch } from '../services/catalogData';
+import type { SportsMatch } from '../services/catalogData';
 import { getLiveSports } from '../services/sportsService';
 
 const SPORT_CATEGORIES = ['All', 'Cricket', 'Football', 'Motorsport', 'Basketball'];
 
 export function SportsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [matches, setMatches] = useState<SportsMatch[]>(SPORTS_MATCHES_SEED);
+  const [matches, setMatches] = useState<SportsMatch[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadMatches = useCallback(async (category: string) => {
@@ -79,7 +79,7 @@ export function SportsPage() {
             No live fixtures in this category
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Select All to view active broadcasts across every sport.
+            Live scores appear here when ESPN publishes a fixture. Refresh shortly.
           </p>
         </div>
       ) : (
