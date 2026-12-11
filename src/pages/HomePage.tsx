@@ -10,16 +10,16 @@ import { SportsMatchCard } from '../components/live/SportsMatchCard';
 import { PlaylistRow } from '../components/music/PlaylistRow';
 import {
   LIVE_CHANNELS_CATALOG,
-  MUSIC_TRACKS_CATALOG,
-  SPORTS_MATCHES_SEED,
   type MediaItem,
   type SportsMatch,
 } from '../services/catalogData';
 import { getTmdbCollection } from '../services/tmdbService';
 import { getLiveSports } from '../services/sportsService';
+import { getMusicCatalog } from '../services/musicService';
 
 export function HomePage() {
-  const [sportsMatches, setSportsMatches] = useState<SportsMatch[]>(SPORTS_MATCHES_SEED);
+  const [sportsMatches, setSportsMatches] = useState<SportsMatch[]>([]);
+  const [musicTracks, setMusicTracks] = useState<import('../services/catalogData').MusicTrack[]>([]);
   const [featuredMovies, setFeaturedMovies] = useState<MediaItem[]>([]);
   const [trendingMovies, setTrendingMovies] = useState<MediaItem[]>([]);
   const [trendingSeries, setTrendingSeries] = useState<MediaItem[]>([]);
@@ -32,8 +32,10 @@ export function HomePage() {
   useEffect(() => {
     let active = true;
     getLiveSports().then((data) => {
-      if (active && data.length > 0) setSportsMatches(data);
+      if (active) setSportsMatches(data);
     }).catch(() => undefined);
+
+    getMusicCatalog().then((tracks) => { if (active) setMusicTracks(tracks); }).catch(() => { if (active) setMusicTracks([]); });
 
     const load = async (
       media: 'movie' | 'tv',
@@ -82,7 +84,7 @@ export function HomePage() {
       <TrendingCarousel title="Popular TV Series" items={popularSeries} seeAllTo="/series" />
       <TrendingCarousel title="Currently Airing Series" items={airingSeries} seeAllTo="/series" />
 
-      <section aria-label="Live TV Channels">
+      {LIVE_CHANNELS_CATALOG.some((channel) => Boolean(channel.streamUrl)) && <section aria-label="Live TV Channels">
         <div className="mb-3.5 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Live TV Channels</h2>
           <Link to="/live-tv" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap shrink-0">
@@ -90,13 +92,13 @@ export function HomePage() {
           </Link>
         </div>
         <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
-          {LIVE_CHANNELS_CATALOG.slice(0, 4).map((channel) => (
+          {LIVE_CHANNELS_CATALOG.filter((channel) => Boolean(channel.streamUrl)).slice(0, 4).map((channel) => (
             <div key={channel.id} className="w-[260px] shrink-0 sm:w-auto"><LiveChannelCard channel={channel} /></div>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section aria-label="Live Sports Hub">
+      {sportsMatches.length > 0 && <section aria-label="Live Sports Hub">
         <div className="mb-3.5 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Live Sports Hub</h2>
           <Link to="/sports" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 whitespace-nowrap shrink-0">
@@ -108,9 +110,9 @@ export function HomePage() {
             <div key={match.id} className="w-[265px] shrink-0 sm:w-auto"><SportsMatchCard match={match} /></div>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <PlaylistRow title="Soundtrack & Music Lounge" tracks={MUSIC_TRACKS_CATALOG} seeAllTo="/music" />
+      {musicTracks.length > 0 && <PlaylistRow title="Soundtrack & Music Lounge" tracks={musicTracks} seeAllTo="/music" />}
     </div>
   );
 }
