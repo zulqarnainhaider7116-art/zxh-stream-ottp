@@ -3,14 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { TrackCard } from '../components/music/TrackCard';
 import { useMusic } from '../context/MusicContext';
 import { useDebounce } from '../hooks/useDebounce';
-import { MUSIC_TRACKS_CATALOG, type MusicTrack } from '../services/catalogData';
+import type { MusicTrack } from '../services/catalogData';
 import { searchMusicTracks } from '../services/musicService';
 import { formatDurationSeconds } from '../utils/formatters';
 
 export function MusicPage() {
   const [query, setQuery] = useState('');
   const debounced = useDebounce(query, 280);
-  const [tracks, setTracks] = useState<MusicTrack[]>(MUSIC_TRACKS_CATALOG);
+  const [tracks, setTracks] = useState<MusicTrack[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
   const { currentTrack, isPlaying, playTrack, togglePlayPause } = useMusic();
@@ -21,6 +21,10 @@ export function MusicPage() {
     searchMusicTracks(debounced).then((res) => {
       if (!active) return;
       setTracks(res);
+      setIsSearching(false);
+    }).catch(() => {
+      if (!active) return;
+      setTracks([]);
       setIsSearching(false);
     });
     return () => {
@@ -36,7 +40,7 @@ export function MusicPage() {
             Music & Soundtracks
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Continuous playback stays alive in the bottom audio bar as you browse.
+            Search real tracks and play official audio previews.
           </p>
         </div>
 
@@ -63,7 +67,7 @@ export function MusicPage() {
             No matching tracks found
           </p>
           <p className="mt-1 text-sm text-slate-500">
-            Try searching for ambient, Nora Vance, or clear the search input.
+            Try another artist or track name.
           </p>
         </div>
       ) : (
