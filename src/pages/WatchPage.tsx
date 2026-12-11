@@ -78,7 +78,7 @@ export function WatchPage() {
   const availableSeasons = Array.from({ length: Math.max(1, vodItem?.seasons || 1) }, (_, index) => index + 1);
   const seasonEpisodes = (vodItem?.episodes || []).filter((ep) => ep.season === selectedSeason);
   const activeEpisode: EpisodeItem | undefined =
-    vodItem?.episodes?.find((e) => e.id === episodeParam) || seasonEpisodes[0] || vodItem?.episodes?.[0];
+    vodItem?.episodes?.find((e) => e.id === episodeParam) || seasonEpisodes[0];
 
   const isLive = type === 'live' || type === 'sports';
 
