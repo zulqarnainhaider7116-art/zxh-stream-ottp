@@ -218,6 +218,56 @@ async function startServer() {
     }
   });
 
+  // TMDB metadata API proxy. Keep the TMDB key on the server only.
+  app.get('/api/tmdb/:media/:collection', async (req: Request, res: Response) => {
+    const media = String(req.params.media || '');
+    const collection = String(req.params.collection || '');
+    const allowedMedia = ['movie', 'tv'];
+    const allowedCollections = [
+      'popular', 'top_rated', 'now_playing', 'upcoming', 'trending',
+      'airing_today', 'on_the_air', 'search', 'discover',
+    ];
+    if (!allowedMedia.includes(media) || !allowedCollections.includes(collection)) {
+      res.status(400).json({ error: 'Unsupported TMDB collection' });
+      return;
+    }
+    const apiKey = process.env.TMDB_API_KEY?.trim();
+    if (!apiKey) {
+      res.status(503).json({ error: 'TMDB_API_KEY is not configured on the server' });
+      return;
+    }
+    const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (collection === 'search' && !query) {
+      res.status(400).json({ error: 'Search query is required' });
+      return;
+    }
+    const endpoint = collection === 'trending'
+      ? 'trending/all/week'
+      : collection === 'search'
+      ? `search/${media}`
+      : collection === 'discover'
+      ? `discover/${media}`
+      : `${media}/${collection}`;
+    const params = new URLSearchParams({ api_key: apiKey, language: 'en-US', page: '1' });
+    if (query) params.set('query', query);
+    if (genre) params.set('with_genres', genre);
+    try {
+      const upstream = await fetch(`https://api.themoviedb.org/3/${endpoint}?${params}`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      const payload = await upstream.json();
+      if (!upstream.ok) {
+        res.status(upstream.status).json({ error: payload?.status_message || 'TMDB request failed' });
+        return;
+      }
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      res.json(payload);
+    } catch {
+      res.status(502).json({ error: 'TMDB is temporarily unavailable' });
+    }
+  });
+
   // Live Sports Scoreboard API Route
   app.get('/api/sports-live', async (_req: Request, res: Response) => {
     const apiKey = process.env.SPORTS_API_KEY?.trim();
