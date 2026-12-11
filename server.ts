@@ -168,7 +168,8 @@ async function startServer() {
         const text = await upstream.text();
         const baseUrl = targetUrl.toString();
         const rewritten = text
-          .split('\n')
+          .split('
+')
           .map((line) => {
             const trimmed = line.trim();
             if (!trimmed || trimmed.startsWith('#')) {
@@ -181,7 +182,8 @@ async function startServer() {
               return line;
             }
           })
-          .join('\n');
+          .join('
+');
 
         res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
         res.status(200).send(rewritten);
@@ -243,7 +245,7 @@ async function startServer() {
       return;
     }
     const detailId = typeof req.query.id === 'string' ? req.query.id.trim() : '';
-    if (collection === 'details' && !/^\\d+$/.test(detailId)) {
+    if (collection === 'details' && !/^[0-9]+$/.test(detailId)) {
       res.status(400).json({ error: 'A valid TMDB id is required' });
       return;
     }
