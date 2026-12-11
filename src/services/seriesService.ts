@@ -13,7 +13,7 @@ export async function getSeries(genre?: string, collection = 'popular'): Promise
 }
 
 export async function getSeriesById(id: string): Promise<MediaItem | undefined> {
-  return SERIES_CATALOG.find((s) => s.id === id);
+  return undefined;
 }
 
 export function getSeriesGenres(): string[] {
