@@ -21,7 +21,7 @@ export async function getFeaturedMovies(): Promise<MediaItem[]> {
 }
 
 export async function getMovieById(id: string): Promise<MediaItem | undefined> {
-  return MOVIES_CATALOG.find((m) => m.id === id);
+  return undefined;
 }
 
 export function getMovieGenres(): string[] {
