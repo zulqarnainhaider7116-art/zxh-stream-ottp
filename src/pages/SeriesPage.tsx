@@ -6,13 +6,14 @@ import { getSeries, getSeriesGenres } from '../services/seriesService';
 export function SeriesPage() {
   const genres = useMemo(() => getSeriesGenres(), []);
   const [selectedGenre, setSelectedGenre] = useState('All');
+  const [collection, setCollection] = useState('popular');
   const [items, setItems] = useState<MediaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     setIsLoading(true);
-    getSeries(selectedGenre).then((data) => {
+    getSeries(selectedGenre, collection).then((data) => {
       if (!active) return;
       setItems(data);
       setIsLoading(false);
@@ -20,7 +21,7 @@ export function SeriesPage() {
     return () => {
       active = false;
     };
-  }, [selectedGenre]);
+  }, [selectedGenre, collection]);
 
   return (
     <div className="space-y-6">
@@ -33,7 +34,7 @@ export function SeriesPage() {
         </p>
       </div>
 
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-2">\n        <label htmlFor="series-collection" className="text-xs font-semibold text-slate-500">Collection</label>\n        <select id="series-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">\n          <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="airing_today">Airing Today</option><option value="on_the_air">On The Air</option>\n        </select>\n      </div>\n      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
         {genres.map((genre) => (
           <button
             key={genre}
