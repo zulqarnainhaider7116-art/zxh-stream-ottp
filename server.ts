@@ -277,86 +277,79 @@ async function startServer() {
     }
   });
 
-  // Live Sports Scoreboard API Route
+  // Live sports scoreboard from ESPN public scoreboard feeds.
   app.get('/api/sports-live', async (_req: Request, res: Response) => {
-    const apiKey = process.env.SPORTS_API_KEY?.trim();
-    if (apiKey) {
-      try {
-        const response = await fetch('https://v3.football.api-sports.io/fixtures?live=all', {
-          headers: { 'x-apisports-key': apiKey },
-          signal: AbortSignal.timeout(6000),
+    const feeds = [
+      { path: 'soccer/eng.1', category: 'Football' },
+      { path: 'soccer/uefa.champions', category: 'Football' },
+      { path: 'basketball/nba', category: 'Basketball' },
+    ];
+    try {
+      const results = await Promise.all(feeds.map(async (feed) => {
+        const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${feed.path}/scoreboard`, {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(7000),
         });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data?.response) && data.response.length > 0) {
-            const mapped = data.response.slice(0, 8).map((item: any, idx: number) => ({
-              id: `api-sport-${item.fixture?.id ?? idx}`,
-              league: item.league?.name || 'Live Match',
-              category: 'Football',
-              status: 'LIVE',
-              clock: `${item.fixture?.status?.elapsed ?? 45}'`,
-              venue: item.fixture?.venue?.name || 'Stadium',
-              homeTeam: {
-                name: item.teams?.home?.name || 'Home',
-                short: (item.teams?.home?.name || 'HOM').slice(0, 3).toUpperCase(),
-                score: String(item.goals?.home ?? 0),
-                color: '#2563EB',
-              },
-              awayTeam: {
-                name: item.teams?.away?.name || 'Away',
-                short: (item.teams?.away?.name || 'AWY').slice(0, 3).toUpperCase(),
-                score: String(item.goals?.away ?? 0),
-                color: '#F97316',
-              },
-              streamUrl: '',
-            }));
-            res.json({ source: 'live-api', matches: mapped });
-            return;
-          }
-        }
-      } catch {
-        // Fall back to curated live sports fixtures cleanly
-      }
+        if (!response.ok) return [];
+        const payload = await response.json();
+        return (Array.isArray(payload?.events) ? payload.events : []).map((event: any) => {
+          const competition = event?.competitions?.[0];
+          const teams = Array.isArray(competition?.competitors) ? competition.competitors : [];
+          const home = teams.find((team: any) => team.homeAway === 'home') || teams[0] || {};
+          const away = teams.find((team: any) => team.homeAway === 'away') || teams[1] || {};
+          const state = event?.status?.type?.state;
+          return {
+            id: `espn-${event.id}`,
+            league: event?.name || 'Live Sports',
+            category: feed.category,
+            status: state === 'in' ? 'LIVE' : state === 'post' ? 'FINAL' : 'UPCOMING',
+            clock: event?.status?.type?.shortDetail || '',
+            venue: competition?.venue?.fullName || '—',
+            homeTeam: { name: home?.team?.displayName || 'Home', short: home?.team?.abbreviation || 'HOM', score: String(home?.score ?? '0'), color: '#2563EB' },
+            awayTeam: { name: away?.team?.displayName || 'Away', short: away?.team?.abbreviation || 'AWY', score: String(away?.score ?? '0'), color: '#F97316' },
+            streamUrl: '',
+          };
+        });
+      }));
+      const matches = results.flat().sort((a: any, b: any) => (a.status === 'LIVE' ? 0 : 1) - (b.status === 'LIVE' ? 0 : 1));
+      res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=30');
+      res.json({ source: 'espn-scoreboard', matches });
+    } catch {
+      res.status(502).json({ error: 'Live sports scoreboard is temporarily unavailable', matches: [] });
     }
-
-    res.json({ source: 'curated', matches: FALLBACK_SPORTS_FIXTURES });
   });
 
-  // Music Search API Route (Server-side iTunes / Music API proxy with clean fallback)
+  // Live iTunes music search. Returned audio URLs are official short previews.
   app.get('/api/music-search', async (req: Request, res: Response) => {
     const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!query) {
-      res.json({ source: 'curated', tracks: [] });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ source: 'itunes', tracks: [] });
       return;
     }
-
     try {
-      const url = `https://itunes.apple.com/search?media=music&entity=song&limit=12&term=${encodeURIComponent(query)}`;
-      const upstream = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (upstream.ok) {
-        const json = await upstream.json();
-        const tracks = Array.isArray(json?.results)
-          ? json.results
-              .filter((r: any) => r.trackName && r.artistName)
-              .map((r: any) => ({
-                id: `itunes-${r.trackId}`,
-                title: String(r.trackName),
-                artist: String(r.artistName),
-                album: String(r.collectionName || 'Single'),
-                genre: String(r.primaryGenreName || 'Electronic'),
-                duration: Math.max(30, Math.round((r.trackTimeMillis || 180000) / 1000)),
-                cover: '/src/assets/images/album_midnight_echoes_1796966403246.jpg',
-                audioUrl: typeof r.previewUrl === 'string' ? r.previewUrl : '',
-              }))
-          : [];
-        res.json({ source: 'itunes', tracks });
+      const url = `https://itunes.apple.com/search?media=music&entity=song&limit=20&term=${encodeURIComponent(query)}`;
+      const upstream = await fetch(url, { signal: AbortSignal.timeout(7000) });
+      if (!upstream.ok) {
+        res.status(502).json({ error: 'Music provider unavailable', tracks: [] });
         return;
       }
+      const data = await upstream.json();
+      const tracks = Array.isArray(data?.results) ? data.results.filter((track: any) => track.trackName && track.artistName).map((track: any) => ({
+        id: `itunes-${track.trackId}`,
+        title: String(track.trackName),
+        artist: String(track.artistName),
+        album: String(track.collectionName || 'Single'),
+        genre: String(track.primaryGenreName || 'Music'),
+        duration: Math.max(30, Math.round((track.trackTimeMillis || 180000) / 1000)),
+        cover: String(track.artworkUrl100 || ''),
+        audioUrl: String(track.previewUrl || ''),
+      })) : [];
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      res.json({ source: 'itunes', tracks });
     } catch {
-      // Fallback handled on client / below
+      res.status(502).json({ error: 'Music search is temporarily unavailable', tracks: [] });
     }
-
-    res.json({ source: 'curated', tracks: [] });
   });
 
   if (!IS_PROD) {
