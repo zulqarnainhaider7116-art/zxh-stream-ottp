@@ -5,7 +5,6 @@ const FEEDS = [
   { path: 'soccer/eng.1', category: 'Football' },
   { path: 'soccer/uefa.champions', category: 'Football' },
   { path: 'basketball/nba', category: 'Basketball' },
-  { path: 'baseball/mlb', category: 'Cricket' },
 ] as const;
 
 function mapEvent(event: any, category: string) {
