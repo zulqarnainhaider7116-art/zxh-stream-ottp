@@ -1,4 +1,4 @@
-import { Loader2, RefreshCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePlayer } from '../../context/PlayerContext';
 import { useWatchlist } from '../../context/WatchlistContext';
@@ -36,7 +36,7 @@ export function UniversalVideoPlayer({
 }: UniversalVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const { activeServerId, setActiveServerId } = usePlayer();
+  const { activeServerId } = usePlayer();
   const { continueWatching, saveWatchProgress } = useWatchlist();
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -278,16 +278,9 @@ export function UniversalVideoPlayer({
         )}
 
         {(error || dynamicError) && playback.url && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/85 p-6 text-center text-white">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/90 p-6 text-center text-white">
             <p className="font-display text-base font-bold">{error || dynamicError}</p>
-            <button
-              type="button"
-              onClick={() => setActiveServerId('srv-mp4-direct')}
-              className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-xs font-semibold text-white hover:bg-blue-500"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Switch to Backup MP4 Server
-            </button>
+            <p className="max-w-sm text-xs text-slate-300">Select another numbered server below the player to retry playback.</p>
           </div>
         )}
 
