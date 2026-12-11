@@ -60,7 +60,7 @@ export async function getTmdbCollection(
   genreId?: string,
 ): Promise<MediaItem[]> {
   const params = new URLSearchParams();
-  if (genreId && genreId !== 'All') params.set('genre', genreId);
+  if (genreId && genreId !== 'All') {\n    const match = Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase());\n    if (match) params.set('genre', match[0]);\n  }
   const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
   if (!response.ok) throw new Error((await response.json()).error || 'TMDB request failed');
   const payload = await response.json();
