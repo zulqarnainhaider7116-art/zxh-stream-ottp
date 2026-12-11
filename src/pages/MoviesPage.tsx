@@ -6,6 +6,7 @@ import { getMovieGenres, getMovies } from '../services/movieService';
 export function MoviesPage() {
   const genres = useMemo(() => getMovieGenres(), []);
   const [selectedGenre, setSelectedGenre] = useState('All');
+  const [collection, setCollection] = useState('popular');
   const [sortBy, setSortBy] = useState<'rating' | 'year'>('rating');
   const [items, setItems] = useState<MediaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -13,7 +14,7 @@ export function MoviesPage() {
   useEffect(() => {
     let active = true;
     setIsLoading(true);
-    getMovies(selectedGenre).then((data) => {
+    getMovies(selectedGenre, collection).then((data) => {
       if (!active) return;
       setItems(data);
       setIsLoading(false);
@@ -21,7 +22,7 @@ export function MoviesPage() {
     return () => {
       active = false;
     };
-  }, [selectedGenre]);
+  }, [selectedGenre, collection]);
 
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) =>
@@ -43,7 +44,7 @@ export function MoviesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">\n          <label htmlFor="movies-collection" className="text-xs font-semibold text-slate-500">Collection</label>\n          <select id="movies-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">\n            <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="now_playing">Now Playing</option><option value="upcoming">Upcoming</option><option value="trending">Trending This Week</option>\n          </select>
           <label htmlFor="movies-sort" className="text-xs font-semibold text-slate-500">
             Sort by
           </label>
