@@ -18,6 +18,7 @@ export function buildProxiedStreamUrl(rawUrl: string): string {
 }
 
 export function buildProviderUrl(serverId: string, id: string, type: MediaType, season = 1, episode = 1): string {
+  if (type === 'sports' || type === 'live') return '';
   const tv = type === 'series';
   const s = Math.max(1, season), e = Math.max(1, episode);
   const movie = (base: string) => `${base}/movie/${id}`;
