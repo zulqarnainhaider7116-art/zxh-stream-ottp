@@ -1,4 +1,4 @@
-import { MOVIES_CATALOG, type MediaItem } from './catalogData';
+import type { MediaItem } from './catalogData';
 import { getTmdbCollection } from './tmdbService';
 
 export async function getMovies(genre?: string, collection = 'popular'): Promise<MediaItem[]> {
@@ -9,7 +9,6 @@ export async function getMovies(genre?: string, collection = 'popular'): Promise
     // Keep the app usable when TMDB is not configured.
   }
   if (!genre || genre === 'All') return [];
-  const lower = genre.toLowerCase();
   return [];
 }
 
@@ -26,7 +25,5 @@ export async function getMovieById(id: string): Promise<MediaItem | undefined> {
 }
 
 export function getMovieGenres(): string[] {
-  const set = new Set<string>(['All']);
-  MOVIES_CATALOG.forEach((m) => m.genres.forEach((g) => set.add(g)));
-  return Array.from(set);
+  return ['All', 'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family', 'Fantasy', 'History', 'Horror', 'Music', 'Mystery', 'Romance', 'Sci-Fi', 'TV Movie', 'Thriller', 'War', 'Western'];
 }
