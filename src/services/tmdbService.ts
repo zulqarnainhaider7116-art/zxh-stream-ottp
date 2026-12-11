@@ -1,0 +1,81 @@
+import type { MediaItem, MediaType } from './catalogData';
+
+type TmdbMedia = {
+  id: number;
+  media_type?: 'movie' | 'tv';
+  title?: string;
+  name?: string;
+  overview?: string;
+  release_date?: string;
+  first_air_date?: string;
+  vote_average?: number;
+  genre_ids?: number[];
+  poster_path?: string | null;
+  backdrop_path?: string | null;
+  runtime?: number;
+  number_of_seasons?: number;
+};
+
+const GENRES: Record<number, string> = {
+  28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy',
+  80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family',
+  14: 'Fantasy', 36: 'History', 27: 'Horror', 10402: 'Music',
+  9648: 'Mystery', 10749: 'Romance', 878: 'Sci-Fi', 10770: 'TV Movie',
+  53: 'Thriller', 10752: 'War', 37: 'Western', 10759: 'Action & Adventure',
+  10762: 'Kids', 10763: 'News', 10764: 'Reality', 10765: 'Sci-Fi & Fantasy',
+  10766: 'Soap', 10767: 'Talk', 10768: 'War & Politics',
+};
+
+export function mapTmdbItem(item: TmdbMedia, forcedType?: 'movie' | 'tv'): MediaItem {
+  const media = forcedType || item.media_type || 'movie';
+  const title = item.title || item.name || 'Untitled';
+  const date = item.release_date || item.first_air_date || '';
+  const genres = (item.genre_ids || []).map((id) => GENRES[id]).filter(Boolean);
+  return {
+    id: String(item.id),
+    type: media === 'tv' ? 'series' : 'movie',
+    title,
+    subtitle: media === 'tv' ? 'TV Series' : 'Movie',
+    synopsis: item.overview || 'No synopsis available.',
+    year: date ? Number(date.slice(0, 4)) || 0 : 0,
+    rating: 'NR',
+    imdbScore: Number(item.vote_average || 0).toFixed(1),
+    durationMinutes: item.runtime || 0,
+    genres: genres.length ? genres : ['Popular'],
+    poster: item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : '',
+    backdrop: item.backdrop_path ? `https://image.tmdb.org/t/p/w1280${item.backdrop_path}` : '',
+    accentGradient: 'from-slate-950 via-slate-800 to-blue-950',
+    cast: [],
+    director: '',
+    streamUrl: '',
+    fallbackMp4Url: '',
+    seasons: item.number_of_seasons,
+    isTrending: true,
+  };
+}
+
+export async function getTmdbCollection(
+  media: 'movie' | 'tv',
+  collection: string,
+  genreId?: string,
+): Promise<MediaItem[]> {
+  const params = new URLSearchParams();
+  if (genreId && genreId !== 'All') params.set('genre', genreId);
+  const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
+  if (!response.ok) throw new Error((await response.json()).error || 'TMDB request failed');
+  const payload = await response.json();
+  return (Array.isArray(payload.results) ? payload.results : [])
+    .filter((item: TmdbMedia) => media !== 'movie' || !item.media_type || item.media_type === 'movie')
+    .map((item: TmdbMedia) => mapTmdbItem(item, media));
+}
+
+export async function getTmdbDetails(media: 'movie' | 'tv', id: string): Promise<MediaItem | undefined> {
+  if (!/^\\d+$/.test(id)) return undefined;
+  const response = await fetch(`/api/tmdb/${media}/details?id=${encodeURIComponent(id)}`);
+  if (!response.ok) return undefined;
+  return mapTmdbItem(await response.json(), media);
+}
+
+export function tmdbType(type: MediaType): 'movie' | 'tv' {
+  return type === 'series' ? 'tv' : 'movie';
+}
