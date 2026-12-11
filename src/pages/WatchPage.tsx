@@ -20,7 +20,7 @@ import {
 } from '../services/catalogData';
 import { getLiveSports } from '../services/sportsService';
 import { formatRuntimeMinutes } from '../utils/formatters';
-import { getTmdbDetails } from '../services/tmdbService';\nimport { getTmdbDetails } from '../services/tmdbService';
+import { getTmdbDetails } from '../services/tmdbService';
 
 export function WatchPage() {
   const { type = 'movie', id = '' } = useParams<{ type: MediaType; id: string }>();
