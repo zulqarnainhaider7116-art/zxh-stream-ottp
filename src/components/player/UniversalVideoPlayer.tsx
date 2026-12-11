@@ -10,6 +10,7 @@ import { PlayerControls } from './PlayerControls';
 interface UniversalVideoPlayerProps {
   mediaId: string;
   mediaType: MediaType;
+  imdbId?: string;
   title: string;
   subtitle: string;
   poster: string;
@@ -24,6 +25,7 @@ interface UniversalVideoPlayerProps {
 export function UniversalVideoPlayer({
   mediaId,
   mediaType,
+  imdbId = '',
   title,
   subtitle,
   poster,
@@ -62,10 +64,11 @@ export function UniversalVideoPlayer({
         serverId: activeServerId,
         mediaId,
         mediaType,
+        imdbId,
         season,
         episode,
       }),
-    [primaryUrl, fallbackMp4Url, activeServerId, mediaId, mediaType, season, episode]
+    [primaryUrl, fallbackMp4Url, activeServerId, mediaId, mediaType, imdbId, season, episode]
   );
 
   useEffect(() => {
