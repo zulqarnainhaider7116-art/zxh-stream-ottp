@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMusic } from '../../context/MusicContext';
 import { usePlayer } from '../../context/PlayerContext';
 import { useDebounce } from '../../hooks/useDebounce';
+import { searchTmdb } from '../../services/tmdbService';
 import {
   LIVE_CHANNELS_CATALOG,
   MOVIES_CATALOG,
@@ -24,8 +25,16 @@ interface SearchResult {
 export function SearchBar({ className = '' }: { className?: string }) {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [remoteResults, setRemoteResults] = useState<MediaItem[]>([]);
   const debounced = useDebounce(query, 180);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (debounced.trim().length < 2) { setRemoteResults([]); return; }
+    searchTmdb(debounced).then((items) => { if (active) setRemoteResults(items); }).catch(() => { if (active) setRemoteResults([]); });
+    return () => { active = false; };
+  }, [debounced]);
   const navigate = useNavigate();
   const { openDetailModal } = usePlayer();
   const { playTrack } = useMusic();
@@ -106,14 +115,21 @@ export function SearchBar({ className = '' }: { className?: string }) {
       action: () => playTrack(t, MUSIC_TRACKS_CATALOG),
     }));
 
-    return [
+    const remote: SearchResult[] = remoteResults.map((m) => ({
+      id: m.id, title: m.title, subtitle: `${m.year || 'Title'} · ${m.genres[0] || (m.type === 'series' ? 'Series' : 'Movie')}`,
+      category: m.type === 'series' ? 'Series' : 'Movie', action: () => navigate(`/watch/${m.type}/${m.id}`),
+    }));
+    const local = [
       ...matchedMovies,
       ...matchedSeries,
       ...matchedLive,
       ...matchedSports,
       ...matchedMusic,
-    ].slice(0, 8);
-  }, [debounced, navigate, openDetailModal, playTrack]);
+    ];
+    const unique = new Map<string, SearchResult>();
+    [...remote, ...local].forEach((item) => { if (!unique.has(`${item.category}-${item.id}`)) unique.set(`${item.category}-${item.id}`, item); });
+    return Array.from(unique.values()).slice(0, 10);
+  }, [debounced, navigate, openDetailModal, playTrack, remoteResults]);
 
   const getIcon = (cat: SearchResult['category']) => {
     switch (cat) {
