@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/watch/:path*", "destination": "/index.html" },
+    { "source": "/movies", "destination": "/index.html" },
+    { "source": "/series", "destination": "/index.html" },
+    { "source": "/live-tv", "destination": "/index.html" },
+    { "source": "/sports", "destination": "/index.html" },
+    { "source": "/music", "destination": "/index.html" },
+    { "source": "/watchlist", "destination": "/index.html" }
+  ]
+}
