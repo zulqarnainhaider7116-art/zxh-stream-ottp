@@ -1,5 +1,5 @@
 import { API_CONFIG } from '../config/apiConfig';
-import { GENERATED_IMAGES, type MusicTrack } from './catalogData';
+import type { MusicTrack } from './catalogData';
 
 function mapTrack(t: any, idx: number): MusicTrack {
   return {
@@ -9,7 +9,7 @@ function mapTrack(t: any, idx: number): MusicTrack {
     album: String(t.album || 'Single'),
     genre: String(t.genre || 'Music'),
     duration: Number(t.duration || 0),
-    cover: String(t.cover || GENERATED_IMAGES.albumMidnightEchoes),
+    cover: String(t.cover || ''),
     accentGradient: 'from-blue-800 via-indigo-900 to-slate-900',
     audioUrl: String(t.audioUrl || ''),
     bpm: 96,
