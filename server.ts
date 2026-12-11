@@ -60,53 +60,6 @@ function validateSafeExternalUrl(rawUrl: string): URL | null {
   }
 }
 
-const FALLBACK_SPORTS_FIXTURES = [
-  {
-    id: 'sport-cricket-wc',
-    league: 'Cricket World Cup',
-    category: 'Cricket',
-    status: 'LIVE',
-    clock: '38.4 Ov',
-    venue: 'Melbourne Cricket Ground',
-    homeTeam: { name: 'Australia', short: 'AUS', score: '246/4', color: '#EAB308' },
-    awayTeam: { name: 'India', short: 'IND', score: 'Target 284', color: '#2563EB' },
-    streamUrl: '',
-  },
-  {
-    id: 'sport-fc-champions',
-    league: 'FC Champions',
-    category: 'Football',
-    status: 'LIVE',
-    clock: '64:18',
-    venue: 'Northbridge Arena',
-    homeTeam: { name: 'Real Madrid', short: 'RMA', score: '2', color: '#1E293B' },
-    awayTeam: { name: 'Man City', short: 'MCI', score: '1', color: '#0284C7' },
-    streamUrl: '',
-  },
-  {
-    id: 'sport-apex-gp',
-    league: 'Apex Grand Prix',
-    category: 'Motorsport',
-    status: 'LIVE',
-    clock: 'Lap 42/58',
-    venue: 'Silverstone Circuit',
-    homeTeam: { name: 'Veloce Racing', short: 'VEL', score: 'P1', color: '#DC2626' },
-    awayTeam: { name: 'Aether Works', short: 'AET', score: '+1.42s', color: '#0F766E' },
-    streamUrl: '',
-  },
-  {
-    id: 'sport-hoops-finals',
-    league: 'Pro Court Finals',
-    category: 'Basketball',
-    status: 'UPCOMING',
-    clock: '20:30 UTC',
-    venue: 'Pacific Dome',
-    homeTeam: { name: 'Bay Condors', short: 'BAY', score: '0', color: '#2563EB' },
-    awayTeam: { name: 'Metro Kings', short: 'MET', score: '0', color: '#7C3AED' },
-    streamUrl: '',
-  },
-];
-
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
@@ -335,13 +288,13 @@ async function startServer() {
         return;
       }
       const data = await upstream.json();
-      const tracks = Array.isArray(data?.results) ? data.results.filter((track: any) => track.trackName && track.artistName).map((track: any) => ({
+      const tracks = Array.isArray(data?.results) ? data.results.filter((track: any) => track.trackName && track.artistName && track.previewUrl).map((track: any) => ({
         id: `itunes-${track.trackId}`,
         title: String(track.trackName),
         artist: String(track.artistName),
         album: String(track.collectionName || 'Single'),
         genre: String(track.primaryGenreName || 'Music'),
-        duration: Math.max(30, Math.round((track.trackTimeMillis || 180000) / 1000)),
+        duration: 30,
         cover: String(track.artworkUrl100 || ''),
         audioUrl: String(track.previewUrl || ''),
       })) : [];
