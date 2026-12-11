@@ -1,19 +1,17 @@
 import { API_CONFIG } from '../config/apiConfig';
-import { SPORTS_MATCHES_SEED, type SportsMatch } from './catalogData';
+import type { SportsMatch } from './catalogData';
 
 export async function getLiveSports(category?: string): Promise<SportsMatch[]> {
-  let matches: SportsMatch[] = SPORTS_MATCHES_SEED;
+  let matches: SportsMatch[] = [];
 
   try {
     const res = await fetch(API_CONFIG.endpoints.sportsLive);
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data?.matches) && data.matches.length > 0) {
-        matches = data.matches;
-      }
+      if (Array.isArray(data?.matches)) matches = data.matches;
     }
   } catch {
-    // Graceful resilient fallback to seeded sports fixtures
+    // No fabricated live scores are shown when the feed is unavailable.
   }
 
   if (!category || category === 'All') {
