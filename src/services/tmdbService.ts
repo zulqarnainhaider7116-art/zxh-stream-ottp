@@ -14,6 +14,7 @@ type TmdbMedia = {
   backdrop_path?: string | null;
   runtime?: number;
   number_of_seasons?: number;
+  genres?: Array<{ id: number; name: string }>;
 };
 
 const GENRES: Record<number, string> = {
@@ -30,7 +31,9 @@ export function mapTmdbItem(item: TmdbMedia, forcedType?: 'movie' | 'tv'): Media
   const media = forcedType || item.media_type || 'movie';
   const title = item.title || item.name || 'Untitled';
   const date = item.release_date || item.first_air_date || '';
-  const genres = (item.genre_ids || []).map((id) => GENRES[id]).filter(Boolean);
+  const genres = item.genres?.length
+    ? item.genres.map((genre) => genre.name)
+    : (item.genre_ids || []).map((id) => GENRES[id]).filter(Boolean);
   return {
     id: String(item.id),
     type: media === 'tv' ? 'series' : 'movie',
@@ -60,10 +63,10 @@ export async function getTmdbCollection(
   genreId?: string,
 ): Promise<MediaItem[]> {
   const params = new URLSearchParams();
-  if (genreId && genreId !== 'All') {
-    const match = Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase());
-    if (match) params.set('genre', match[0]);
-  }
+  const genreMatch = genreId && genreId !== 'All'
+    ? Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase())
+    : undefined;
+  if (genreMatch && collection === 'discover') params.set('genre', genreMatch[0]);
   const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
@@ -72,6 +75,7 @@ export async function getTmdbCollection(
   const payload = await response.json();
   return (Array.isArray(payload.results) ? payload.results : [])
     .filter((item: TmdbMedia) => {
+      if (genreMatch && collection !== 'discover' && !item.genre_ids?.includes(Number(genreMatch[0]))) return false;
       if (collection !== 'trending' || !item.media_type) return true;
       return item.media_type === media;
     })
