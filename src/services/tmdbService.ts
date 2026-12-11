@@ -65,10 +65,16 @@ export async function getTmdbCollection(
     if (match) params.set('genre', match[0]);
   }
   const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
-  if (!response.ok) throw new Error((await response.json()).error || 'TMDB request failed');
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.error || 'TMDB request failed');
+  }
   const payload = await response.json();
   return (Array.isArray(payload.results) ? payload.results : [])
-    .filter((item: TmdbMedia) => media !== 'movie' || !item.media_type || item.media_type === 'movie')
+    .filter((item: TmdbMedia) => {
+      if (collection !== 'trending' || !item.media_type) return true;
+      return item.media_type === media;
+    })
     .map((item: TmdbMedia) => mapTmdbItem(item, media));
 }
 
