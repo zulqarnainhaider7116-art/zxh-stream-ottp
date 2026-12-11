@@ -8,9 +8,9 @@ export async function getSeries(genre?: string, collection = 'popular'): Promise
   } catch {
     // Graceful fallback when the TMDB key is not configured.
   }
-  if (!genre || genre === 'All') return SERIES_CATALOG;
+  if (!genre || genre === 'All') return [];
   const lower = genre.toLowerCase();
-  return SERIES_CATALOG.filter((item) => item.genres.some((g) => g.toLowerCase() === lower));
+  return [];
 }
 
 export async function getSeriesById(id: string): Promise<MediaItem | undefined> {
