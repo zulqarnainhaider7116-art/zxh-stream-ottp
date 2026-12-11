@@ -29,6 +29,7 @@ export function MiniMusicBar() {
   } = useMusic();
 
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  if (!currentTrack.id) return null;
 
   return (
     <aside
