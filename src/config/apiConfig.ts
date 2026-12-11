@@ -7,7 +7,7 @@ export interface StreamServerOption {
 }
 
 export const API_CONFIG = {
-  appName: 'ZXH Stream',
+  appName: 'XURVYNA',
   endpoints: {
     streamProxy: '/api/stream-proxy',
     sportsLive: '/api/sports-live',
