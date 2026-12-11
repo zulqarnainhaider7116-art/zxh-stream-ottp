@@ -132,6 +132,8 @@ export function WatchPage() {
           primaryUrl={primaryUrl}
           fallbackMp4Url={fallbackMp4Url}
           isLive={isLive}
+          season={activeEpisode?.season || 1}
+          episode={activeEpisode?.episode || 1}
         />
       </div>
 
