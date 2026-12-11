@@ -19,6 +19,8 @@ import { SeriesPage } from './pages/SeriesPage';
 import { SportsPage } from './pages/SportsPage';
 import { WatchPage } from './pages/WatchPage';
 import { WatchlistPage } from './pages/WatchlistPage';
+import { ShortDramaPage } from './pages/ShortDramaPage';
+import { YouTubePage } from './pages/YouTubePage';
 
 export default function App() {
   return (
@@ -39,6 +41,8 @@ export default function App() {
                     <Route path="/sports" element={<SportsPage />} />
                     <Route path="/music" element={<MusicPage />} />
                     <Route path="/watchlist" element={<WatchlistPage />} />
+                    <Route path="/short-drama" element={<ShortDramaPage />} />
+                    <Route path="/youtube" element={<YouTubePage />} />
                     <Route path="/watch/:type/:id" element={<WatchPage />} />
                     <Route path="*" element={<HomePage />} />
                   </Routes>
