@@ -136,7 +136,7 @@ export function WatchPage() {
           Back to {type === 'live' ? 'Live TV' : type === 'sports' ? 'Sports' : type === 'series' ? 'TV Series' : 'Movies'}
         </Link>
 
-        <ServerSwitcher />
+        {(type === 'movie' || type === 'series') && <ServerSwitcher />}
       </div>
 
       <div className="mx-auto w-full max-w-5xl">
