@@ -19,11 +19,8 @@ export const API_CONFIG = {
     musicSearch: '/api/music-search',
     health: '/api/health',
   },
-  defaultHlsStream:
-    viteEnv.VITE_DEFAULT_HLS_FALLBACK ||
-    'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-  defaultMp4Fallback:
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+  defaultHlsStream: viteEnv.VITE_DEFAULT_HLS_FALLBACK || '',
+  defaultMp4Fallback: viteEnv.VITE_DEFAULT_MP4_FALLBACK || '',
   streamServers: [
     {
       id: 'srv-primary-hls',
