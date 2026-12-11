@@ -52,6 +52,9 @@ export function resolvePlaybackStream(options: {
   }
   const providerUrl = buildProviderUrl(serverId, mediaId, mediaType, season, episode, imdbId);
   if (providerUrl) return { url: providerUrl, kind: 'embed', proxied: false, serverId };
+  if (API_CONFIG.streamServers.some((server) => server.id === serverId)) {
+    return { url: '', kind: 'embed', proxied: false, serverId };
+  }
   const kind = detectStreamKind(primaryUrl);
   return { url: primaryUrl || API_CONFIG.defaultHlsStream, kind, proxied: false, serverId };
 }
