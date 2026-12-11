@@ -14,6 +14,8 @@ async function probe(url: string, countPath: string): Promise<{ ok: boolean; sta
 
 export default async function handler(_req: unknown, res: ResponseLike) {
   const key = process.env.TMDB_API_KEY?.trim();
+  const shortDramaConfigured = Boolean(process.env.APISHORT_API_KEY?.trim());
+  const youtubeConfigured = Boolean(process.env.YOUTUBE_API_KEY?.trim() || process.env.YOUTUBE_DATA_API_KEY?.trim());
   const checks = await Promise.all([
     key
       ? probe(`https://api.themoviedb.org/3/movie/popular?api_key=${encodeURIComponent(key)}&language=en-US&page=1`, 'results')
@@ -28,7 +30,14 @@ export default async function handler(_req: unknown, res: ResponseLike) {
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
     ok: allOk,
-    service: 'zxh-stream-ottp',
+    service: 'XURVYNA',
+    integrations: {
+      tmdb: tmdb.ok ? 'online' : key ? 'offline' : 'missing_key',
+      shortDrama: shortDramaConfigured ? 'configured' : 'missing_key',
+      youtube: youtubeConfigured ? 'official_key_configured' : 'public_search_fallback',
+    },
+    shortDramaConfigured,
+    youtubeConfigured,
     checks: {
       tmdb: { status: tmdb.ok ? 'online' : key ? 'offline' : 'missing_key', results: tmdb.count },
       music: { status: music.ok ? 'online' : 'offline', playablePreviews: music.count },
