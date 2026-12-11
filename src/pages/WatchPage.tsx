@@ -4,7 +4,6 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MediaGrid } from '../components/media/MediaGrid';
 import { ServerSwitcher } from '../components/media/ServerSwitcher';
 import { UniversalVideoPlayer } from '../components/player/UniversalVideoPlayer';
-import { API_CONFIG } from '../config/apiConfig';
 import { useWatchlist } from '../context/WatchlistContext';
 import {
   GENERATED_IMAGES,
@@ -84,12 +83,12 @@ export function WatchPage() {
     vodItem?.streamUrl ||
     liveChannel?.streamUrl ||
     sportsMatch?.streamUrl ||
-    API_CONFIG.defaultHlsStream;
+    '';
 
   const fallbackMp4Url =
     vodItem?.fallbackMp4Url ||
     liveChannel?.fallbackMp4Url ||
-    API_CONFIG.defaultMp4Fallback;
+    '';
 
   const backdrop =
     vodItem?.backdrop ||
