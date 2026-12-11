@@ -1,5 +1,5 @@
 import type { MediaItem } from './catalogData';
-import { getTmdbCollection } from './tmdbService';
+import { getTmdbCollection, getTmdbDetails } from './tmdbService';
 
 export async function getMovies(genre?: string, collection = 'popular'): Promise<MediaItem[]> {
   try {
@@ -21,7 +21,7 @@ export async function getFeaturedMovies(): Promise<MediaItem[]> {
 }
 
 export async function getMovieById(id: string): Promise<MediaItem | undefined> {
-  return undefined;
+  return getTmdbDetails('movie', id);
 }
 
 export function getMovieGenres(): string[] {
