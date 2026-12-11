@@ -70,7 +70,7 @@ const FALLBACK_SPORTS_FIXTURES = [
     venue: 'Melbourne Cricket Ground',
     homeTeam: { name: 'Australia', short: 'AUS', score: '246/4', color: '#EAB308' },
     awayTeam: { name: 'India', short: 'IND', score: 'Target 284', color: '#2563EB' },
-    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    streamUrl: '',
   },
   {
     id: 'sport-fc-champions',
@@ -81,7 +81,7 @@ const FALLBACK_SPORTS_FIXTURES = [
     venue: 'Northbridge Arena',
     homeTeam: { name: 'Real Madrid', short: 'RMA', score: '2', color: '#1E293B' },
     awayTeam: { name: 'Man City', short: 'MCI', score: '1', color: '#0284C7' },
-    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    streamUrl: '',
   },
   {
     id: 'sport-apex-gp',
@@ -92,7 +92,7 @@ const FALLBACK_SPORTS_FIXTURES = [
     venue: 'Silverstone Circuit',
     homeTeam: { name: 'Veloce Racing', short: 'VEL', score: 'P1', color: '#DC2626' },
     awayTeam: { name: 'Aether Works', short: 'AET', score: '+1.42s', color: '#0F766E' },
-    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    streamUrl: '',
   },
   {
     id: 'sport-hoops-finals',
@@ -103,7 +103,7 @@ const FALLBACK_SPORTS_FIXTURES = [
     venue: 'Pacific Dome',
     homeTeam: { name: 'Bay Condors', short: 'BAY', score: '0', color: '#2563EB' },
     awayTeam: { name: 'Metro Kings', short: 'MET', score: '0', color: '#7C3AED' },
-    streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    streamUrl: '',
   },
 ];
 
@@ -308,7 +308,7 @@ async function startServer() {
                 score: String(item.goals?.away ?? 0),
                 color: '#F97316',
               },
-              streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+              streamUrl: '',
             }));
             res.json({ source: 'live-api', matches: mapped });
             return;
