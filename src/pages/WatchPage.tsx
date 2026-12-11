@@ -19,7 +19,8 @@ import {
   type SportsMatch,
 } from '../services/catalogData';
 import { getLiveSports } from '../services/sportsService';
-import { formatRuntimeMinutes } from '../utils/formatters';\nimport { getTmdbDetails } from '../services/tmdbService';
+import { formatRuntimeMinutes } from '../utils/formatters';
+import { getTmdbDetails } from '../services/tmdbService';\nimport { getTmdbDetails } from '../services/tmdbService';
 
 export function WatchPage() {
   const { type = 'movie', id = '' } = useParams<{ type: MediaType; id: string }>();
@@ -39,10 +40,22 @@ export function WatchPage() {
     });
   }, [type, id]);
 
-  const vodItem: MediaItem | undefined =
+  const [remoteVodItem, setRemoteVodItem] = useState<MediaItem | undefined>();
+  const localVodItem: MediaItem | undefined =
     type === 'series'
       ? SERIES_CATALOG.find((s) => s.id === id)
       : MOVIES_CATALOG.find((m) => m.id === id);
+
+  useEffect(() => {
+    if (localVodItem || (type !== 'movie' && type !== 'series')) return;
+    let active = true;
+    getTmdbDetails(type === 'series' ? 'tv' : 'movie', id).then((item) => {
+      if (active) setRemoteVodItem(item);
+    });
+    return () => { active = false; };
+  }, [type, id, localVodItem]);
+
+  const vodItem = localVodItem || remoteVodItem;
 
   const liveChannel: LiveChannel | undefined =
     type === 'live' ? LIVE_CHANNELS_CATALOG.find((c) => c.id === id) : undefined;
