@@ -47,6 +47,8 @@ export function useHlsStream({
       hlsRef.current = null;
     }
 
+    let networkRetries = 0;
+
     const applyInitialSeek = () => {
       if (startAtSeconds > 0 && Number.isFinite(video.duration) && startAtSeconds < video.duration - 2) {
         video.currentTime = startAtSeconds;
@@ -75,6 +77,12 @@ export function useHlsStream({
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
+        manifestLoadingMaxRetry: 2,
+        levelLoadingMaxRetry: 2,
+        fragLoadingMaxRetry: 3,
+        manifestLoadingRetryDelay: 800,
+        levelLoadingRetryDelay: 800,
+        fragLoadingRetryDelay: 800,
       });
       hlsRef.current = hls;
 
@@ -82,6 +90,7 @@ export function useHlsStream({
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, (_evt, data) => {
+        networkRetries = 0;
         setIsLoading(false);
         const mapped: QualityLevel[] = data.levels.map((lvl, idx) => ({
           index: idx,
@@ -102,13 +111,16 @@ export function useHlsStream({
 
       hls.on(Hls.Events.ERROR, (_evt, data) => {
         if (data.fatal) {
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+            networkRetries += 1;
             hls.startLoad();
           } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
             hls.recoverMediaError();
           } else {
             setIsLoading(false);
-            setError('Unable to decode stream. Switch server to continue.');
+            setError(data.type === Hls.ErrorTypes.NETWORK_ERROR
+              ? 'The stream server did not respond. Choose another server below.'
+              : 'Unable to decode this stream. Choose another server below.');
           }
         }
       });
