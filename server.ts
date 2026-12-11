@@ -225,7 +225,7 @@ async function startServer() {
     const allowedMedia = ['movie', 'tv'];
     const allowedCollections = [
       'popular', 'top_rated', 'now_playing', 'upcoming', 'trending',
-      'airing_today', 'on_the_air', 'search', 'discover',
+      'airing_today', 'on_the_air', 'search', 'discover', 'details',
     ];
     if (!allowedMedia.includes(media) || !allowedCollections.includes(collection)) {
       res.status(400).json({ error: 'Unsupported TMDB collection' });
@@ -242,7 +242,14 @@ async function startServer() {
       res.status(400).json({ error: 'Search query is required' });
       return;
     }
-    const endpoint = collection === 'trending'
+    const detailId = typeof req.query.id === 'string' ? req.query.id.trim() : '';
+    if (collection === 'details' && !/^\\d+$/.test(detailId)) {
+      res.status(400).json({ error: 'A valid TMDB id is required' });
+      return;
+    }
+    const endpoint = collection === 'details'
+      ? `${media}/${detailId}`
+      : collection === 'trending'
       ? 'trending/all/week'
       : collection === 'search'
       ? `search/${media}`
