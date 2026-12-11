@@ -142,6 +142,7 @@ export function WatchPage() {
         <UniversalVideoPlayer
           mediaId={id}
           mediaType={type}
+          imdbId={vodItem?.imdbId || ''}
           title={title}
           subtitle={subtitle}
           poster={poster}
