@@ -237,7 +237,7 @@ async function startServer() {
     const type = req.query.type === 'tv' ? 'tv' : 'movie';
     const season = typeof req.query.season === 'string' ? req.query.season : '1';
     const episode = typeof req.query.episode === 'string' ? req.query.episode : '1';
-    if (!q || !/^\\d+$/.test(tmdb) || !/^\\d+$/.test(season) || !/^\\d+$/.test(episode)) {
+    if (!q || !/^\d+$/.test(tmdb) || !/^\d+$/.test(season) || !/^\d+$/.test(episode)) {
       res.status(400).json({ success: false, error: { message: 'A title, TMDB ID, season and episode are required.' } });
       return;
     }
@@ -252,7 +252,7 @@ async function startServer() {
       const payload = await upstream.json().catch(() => null);
       const raw = payload?.result?.streams;
       const streams = raw && typeof raw === 'object'
-        ? Object.fromEntries(Object.entries(raw).filter(([, value]) => typeof value === 'string' && /^https?:\\/\\//i.test(value)))
+        ? Object.fromEntries(Object.entries(raw).filter(([, value]) => typeof value === 'string' && /^https?:\/\//i.test(value)))
         : {};
       if (!upstream.ok || payload?.success !== true || !Object.keys(streams).length) {
         res.setHeader('Cache-Control', 'no-store');
