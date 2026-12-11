@@ -70,7 +70,7 @@ export async function getTmdbCollection(
   const genreMatch = genreId && genreId !== 'All'
     ? Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase())
     : undefined;
-  if (genreMatch) params.set('genre', genreId && genreId.includes(',') ? genreId : genreMatch[0]);
+  if (genreId && genreId !== 'All') params.set('genre', genreMatch ? genreMatch[0] : genreId);
   if (language) params.set('language', language);
   const endpoint = genreId || language ? 'discover' : collection;
   const response = await fetch(`/api/tmdb/${media}/${endpoint}${params.size ? `?${params}` : ''}`);
