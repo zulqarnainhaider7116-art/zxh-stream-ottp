@@ -93,7 +93,7 @@ export function UniversalVideoPlayer({
           throw new Error(payload?.error?.message || 'This server could not find a playable source.');
         }
         const streams = Object.entries(payload?.result?.streams || {})
-          .filter(([, url]) => typeof url === 'string' && /^https?:\\/\\//i.test(url))
+          .filter(([, url]) => typeof url === 'string' && /^https?:\/\//i.test(url))
           .map(([label, url]) => ({ label, url: String(url) }));
         if (!streams.length) throw new Error('No playable source was returned.');
         setDynamicUrl(streams[0].url);
