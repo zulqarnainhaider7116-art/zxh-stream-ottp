@@ -17,6 +17,8 @@ interface UniversalVideoPlayerProps {
   primaryUrl: string;
   fallbackMp4Url?: string;
   isLive?: boolean;
+  season?: number;
+  episode?: number;
 }
 
 export function UniversalVideoPlayer({
@@ -29,6 +31,8 @@ export function UniversalVideoPlayer({
   primaryUrl,
   fallbackMp4Url,
   isLive = false,
+  season = 1,
+  episode = 1,
 }: UniversalVideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -53,8 +57,12 @@ export function UniversalVideoPlayer({
         primaryUrl,
         fallbackMp4Url,
         serverId: activeServerId,
+        mediaId,
+        mediaType,
+        season,
+        episode,
       }),
-    [primaryUrl, fallbackMp4Url, activeServerId]
+    [primaryUrl, fallbackMp4Url, activeServerId, mediaId, mediaType, season, episode]
   );
 
   const { levels, currentLevel, selectQuality, isLoading, error } = useHlsStream({
