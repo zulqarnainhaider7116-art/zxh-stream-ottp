@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "XURVYNA Play",
+    "slug": "xurvyna-play",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#08090c",
+    "android": {
+      "package": "com.zxh.xurvynaplay",
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO",
+        "POST_NOTIFICATIONS",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_DATA_SYNC",
+        "WAKE_LOCK",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VISUAL_USER_SELECTED",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-video",
+      "expo-document-picker",
+      "expo-media-library",
+      "expo-screen-orientation",
+      "@kesha-antonov/react-native-background-downloader"
+    ],
+    "extra": {
+      "appName": "XURVYNA Play",
+      "developer": "ZULQARNAIN X HAIDER",
+      "apiBaseUrl": "https://zxh-stream-ottp.vercel.app"
+    }
+  }
+}
