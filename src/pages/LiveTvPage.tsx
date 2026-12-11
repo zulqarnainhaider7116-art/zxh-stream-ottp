@@ -1,69 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { LiveChannelCard } from '../components/live/LiveChannelCard';
-import { SkeletonCard } from '../components/ui/SkeletonCard';
-import type { LiveChannel } from '../services/catalogData';
-import { getLiveCategories, getLiveChannels } from '../services/liveTvService';
-
-export function LiveTvPage() {
-  const categories = useMemo(() => getLiveCategories(), []);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [channels, setChannels] = useState<LiveChannel[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    setIsLoading(true);
-    getLiveChannels(selectedCategory).then((data) => {
-      if (!active) return;
-      setChannels(data);
-      setIsLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [selectedCategory]);
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          Live TV Channels
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          24/7 broadcast feeds across world news, cinema, documentaries, and live sports.
-        </p>
-      </div>
-
-      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setSelectedCategory(cat)}
-            className={`whitespace-nowrap shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-              selectedCategory === cat
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'clay-card text-slate-700 hover:bg-white'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <SkeletonCard key={i} variant="landscape" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {channels.map((channel) => (
-            <LiveChannelCard key={channel.id} channel={channel} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import Hls from 'hls.js';
+import {AlertCircle,Globe2,Play,Radio,RefreshCw,Search,X} from 'lucide-react';
+import {buildIptvChannels,loadIptvCatalog,type IptvCatalog,type IptvChannel} from '../services/iptvService';
+export function LiveTvPage(){
+ const [catalog,setCatalog]=useState<IptvCatalog|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[country,setCountry]=useState('PK'),[category,setCategory]=useState('all'),[query,setQuery]=useState(''),[active,setActive]=useState<IptvChannel|null>(null),[feed,setFeed]=useState(0),[retry,setRetry]=useState(0); const video=useRef<HTMLVideoElement|null>(null),hls=useRef<Hls|null>(null);
+ useEffect(()=>{let ok=true;loadIptvCatalog().then(x=>{if(ok)setCatalog(x)}).catch(e=>{if(ok)setError(e.message||'Live TV directory unavailable')}).finally(()=>{if(ok)setLoading(false)});return()=>{ok=false}},[]);
+ const countries=useMemo(()=>[...(catalog?.countries||[])].sort((a,b)=>a.name.localeCompare(b.name)),[catalog]); const channels=useMemo(()=>catalog?buildIptvChannels(catalog,country):[],[catalog,country]); const cats=useMemo(()=>['all',...new Set(channels.flatMap(c=>c.categories||[]))].sort((a,b)=>a==='all'?-1:a.localeCompare(b)),[channels]); const filtered=useMemo(()=>channels.filter(c=>(category==='all'||(c.categories||[]).includes(category))&&(c.name+' '+(c.alt_names||[]).join(' ')+' '+(c.network||'')).toLowerCase().includes(query.toLowerCase().trim())),[channels,category,query]); const url=active?.streams[feed]?.url||'';
+ useEffect(()=>{const v=video.current;if(!v||!url)return;hls.current?.destroy();hls.current=null;v.pause();v.removeAttribute('src');v.load();setError('');if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>{})}else if(Hls.isSupported()){const player=new Hls({enableWorker:true,lowLatencyMode:true,maxBufferLength:30});hls.current=player;player.loadSource(url);player.attachMedia(v);player.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));player.on(Hls.Events.ERROR,(_e,d)=>{if(d.fatal){setError('This feed is offline, restricted, or unavailable. Try another feed.');player.destroy()}})}else setError('HLS is not supported by this browser.');return()=>{hls.current?.destroy();hls.current=null}},[url,active,feed,retry]);
+ const close=()=>{hls.current?.destroy();hls.current=null;setActive(null);setFeed(0)}; const countryName=countries.find(c=>c.code===country)?.name||'Pakistan';
+ return <div className='space-y-6'><section className='relative overflow-hidden rounded-3xl bg-slate-950 px-5 py-9 text-white sm:px-8'><div className='absolute inset-0 bg-gradient-to-r from-blue-950 via-slate-950 to-slate-900'/><div className='relative'><div className='mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-400'><Radio size={14}/> Live Broadcast</div><h1 className='font-display text-3xl font-extrabold sm:text-4xl'>Live TV</h1><p className='mt-2 text-sm text-slate-300'>Pakistan and worldwide channels with verified HTTPS HLS feeds.</p><p className='mt-3 text-xs text-slate-400'>{loading?'Loading channel directory…':filtered.length.toLocaleString()+' available channels · '+countryName}</p></div></section>
+ <section className='clay-card space-y-4 rounded-2xl p-4'><div className='grid gap-3 sm:grid-cols-[1fr_auto]'><label className='flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5'><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder='Search PTV, news, sports channels…' className='w-full bg-transparent text-sm outline-none'/></label><label className='flex items-center gap-2 text-xs font-semibold'><Globe2 size={15}/><select value={country} onChange={e=>{setCountry(e.target.value);setCategory('all')}} className='rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm'>{countries.map(c=><option key={c.code} value={c.code}>{c.name}</option>)}</select></label></div><div className='no-scrollbar flex gap-2 overflow-x-auto pb-1'>{cats.map(c=><button key={c} onClick={()=>setCategory(c)} className={'shrink-0 rounded-full px-4 py-2 text-xs font-bold capitalize '+(category===c?'bg-blue-600 text-white':'border border-slate-200 bg-white text-slate-700')}>{c==='all'?'All Channels':c.replace(/-/g,' ')}</button>)}</div></section>
+ {error&&!catalog&&<div role='alert' className='rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700'>{error}</div>}{loading?<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>{Array.from({length:8}).map((_,i)=><div key={i} className='h-20 animate-pulse rounded-2xl bg-slate-200'/>)}</div>:filtered.length?<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>{filtered.map(c=><button key={c.id} onClick={()=>{setActive(c);setFeed(0);setError('')}} className='clay-card flex min-w-0 items-center gap-3 rounded-2xl p-3.5 text-left hover:bg-white'><span className='flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 p-1.5'>{c.logo?<img src={c.logo} alt='' loading='lazy' className='h-full w-full object-contain'/>:<b>{c.name.slice(0,2).toUpperCase()}</b>}</span><span className='min-w-0 flex-1'><b className='block truncate text-sm'>{c.name}</b><small className='block truncate text-xs text-slate-500'>{c.network||c.categories?.[0]||'Television'} · {c.streams.length} feeds</small></span><Play size={16} className='text-blue-600'/></button>)}</div>:<div className='clay-card rounded-2xl p-10 text-center'><Radio size={28} className='mx-auto mb-3'/><b>No verified channels found</b><p className='mt-1 text-sm text-slate-500'>Try another category or country.</p></div>}
+ {active&&<div role='dialog' aria-modal='true' className='fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md' onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section className='w-full max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl'><header className='flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3'><div className='min-w-0'><b className='block truncate text-sm text-white'>{active.name}</b><small className='text-xs text-slate-400'>{countryName} · LIVE</small></div><button onClick={close} className='rounded-lg p-2 text-white'><X size={18}/></button></header><div className='relative aspect-video bg-black'><video ref={video} controls autoPlay playsInline controlsList='nodownload' className='h-full w-full object-contain'/>{error&&<div className='absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 p-5 text-center text-white'><AlertCircle size={28}/><p className='text-sm'>{error}</p><button onClick={()=>setRetry(x=>x+1)} className='inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-xs font-bold'><RefreshCw size={14}/> Retry</button></div>}</div><footer className='flex flex-wrap items-center gap-2 border-t border-white/10 p-3'>{active.streams.length>1&&<span className='mr-1 text-xs text-slate-400'>Feeds</span>}{active.streams.map((s,i)=><button key={s.url} onClick={()=>{setFeed(i);setError('')}} className={'rounded-full px-3 py-2 text-xs font-bold '+(feed===i?'bg-blue-600 text-white':'bg-white/10 text-slate-200')}>{s.title||'Feed '+(i+1)} {s.quality?'· '+s.quality:''}</button>)}</footer></section></div>}
+ </div>;
 }
