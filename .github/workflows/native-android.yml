@@ -1,0 +1,72 @@
+name: Build XURVYNA Play Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - ".github/workflows/native-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install native app dependencies
+        working-directory: native
+        run: npm install
+      - name: Align Expo SDK package versions
+        working-directory: native
+        run: npx expo install --fix
+      - name: Expo project diagnostics
+        working-directory: native
+        run: npx expo-doctor
+      - name: TypeScript validation
+        working-directory: native
+        run: npx tsc --noEmit
+      - name: Configure Android SDK
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools"
+      - name: Install Android SDK platform 37
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --channel=3 "platforms;android-37.0" "build-tools;37.0.0-rc2"
+      - name: Generate native Android project
+        working-directory: native
+        env:
+          CI: "1"
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.EXPO_PUBLIC_API_BASE_URL || 'https://zxh-stream-ottp.vercel.app' }}
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build standalone release APK
+        working-directory: native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleRelease
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: XURVYNA-PLAY-ANDROID-APK
+          path: native/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
