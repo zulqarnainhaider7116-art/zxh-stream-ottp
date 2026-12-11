@@ -8,9 +8,9 @@ export async function getMovies(genre?: string, collection = 'popular'): Promise
   } catch {
     // Keep the app usable when TMDB is not configured.
   }
-  if (!genre || genre === 'All') return MOVIES_CATALOG;
+  if (!genre || genre === 'All') return [];
   const lower = genre.toLowerCase();
-  return MOVIES_CATALOG.filter((item) => item.genres.some((g) => g.toLowerCase() === lower));
+  return [];
 }
 
 export async function getFeaturedMovies(): Promise<MediaItem[]> {
@@ -18,7 +18,7 @@ export async function getFeaturedMovies(): Promise<MediaItem[]> {
     const live = await getTmdbCollection('movie', 'trending');
     if (live.length) return live.slice(0, 8);
   } catch {}
-  return MOVIES_CATALOG.filter((m) => m.isFeatured);
+  return [];
 }
 
 export async function getMovieById(id: string): Promise<MediaItem | undefined> {
