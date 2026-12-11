@@ -19,7 +19,7 @@ import {
 } from '../services/catalogData';
 import { getLiveSports } from '../services/sportsService';
 import { formatRuntimeMinutes } from '../utils/formatters';
-import { getTmdbDetails, getTmdbSeasonEpisodes } from '../services/tmdbService';
+import { getTmdbDetails, getTmdbSeasonEpisodes, getTmdbRecommendations, getTmdbCollection } from '../services/tmdbService';
 
 export function WatchPage() {
   const { type = 'movie', id = '' } = useParams<{ type: MediaType; id: string }>();
@@ -33,6 +33,8 @@ export function WatchPage() {
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [loadedSeasonKey, setLoadedSeasonKey] = useState('');
+  const [relatedItems, setRelatedItems] = useState<MediaItem[]>([]);
+  const [relatedLoading, setRelatedLoading] = useState(false);
 
   useEffect(() => {
     if (type !== 'sports') return;
@@ -58,6 +60,27 @@ export function WatchPage() {
   }, [type, id, localVodItem]);
 
   const vodItem = localVodItem || remoteVodItem;
+
+  useEffect(() => {
+    if ((type !== 'movie' && type !== 'series') || !id) { setRelatedItems([]); return; }
+    let active = true;
+    setRelatedLoading(true);
+    const media = type === 'series' ? 'tv' : 'movie';
+    const load = /^\\d+$/.test(id)
+      ? getTmdbRecommendations(media, id)
+      : getTmdbCollection(media, 'trending');
+    load.then((items) => {
+      if (!active) return;
+      const currentGenres = vodItem?.genres || [];
+      const filtered = items.filter((item) => item.id !== id);
+      const ranked = currentGenres.length
+        ? filtered.sort((a, b) => Number(b.genres.some((g) => currentGenres.includes(g))) - Number(a.genres.some((g) => currentGenres.includes(g))))
+        : filtered;
+      setRelatedItems(ranked.slice(0, 12));
+    }).catch(() => { if (active) setRelatedItems([]); })
+      .finally(() => { if (active) setRelatedLoading(false); });
+    return () => { active = false; };
+  }, [type, id, vodItem?.genres?.join('|')]);
 
   useEffect(() => {
     if (type !== 'series' || localVodItem || !/^[0-9]+$/.test(id) || !remoteVodItem || loadedSeasonKey === `${id}:${selectedSeason}`) return;
@@ -277,9 +300,8 @@ export function WatchPage() {
           More to Watch
         </h2>
         <MediaGrid
-          items={[...MOVIES_CATALOG, ...SERIES_CATALOG]
-            .filter((item) => item.id !== id)
-            .slice(0, 5)}
+          items={relatedItems}
+          isLoading={relatedLoading}
         />
       </section>
     </div>
