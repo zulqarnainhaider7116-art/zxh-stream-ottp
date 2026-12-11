@@ -60,7 +60,7 @@ export function WatchPage() {
   const vodItem = localVodItem || remoteVodItem;
 
   useEffect(() => {
-    if (type !== 'series' || localVodItem || !/^\\d+$/.test(id) || !remoteVodItem || loadedSeasonKey === `${id}:${selectedSeason}`) return;
+    if (type !== 'series' || localVodItem || !/^[0-9]+$/.test(id) || !remoteVodItem || loadedSeasonKey === `${id}:${selectedSeason}`) return;
     let active = true;
     setSeasonLoading(true);
     getTmdbSeasonEpisodes(id, selectedSeason).then((episodes) => {
@@ -136,7 +136,7 @@ export function WatchPage() {
           Back to {type === 'live' ? 'Live TV' : type === 'sports' ? 'Sports' : type === 'series' ? 'TV Series' : 'Movies'}
         </Link>
 
-        {type !== 'sports' && type !== 'live' && <ServerSwitcher />}
+        <ServerSwitcher />
       </div>
 
       <div className="mx-auto w-full max-w-5xl">
@@ -219,7 +219,7 @@ export function WatchPage() {
         </div>
 
         {/* Episode Selector for Series */}
-        {vodItem?.episodes && vodItem.episodes.length > 0 && (
+        {type === 'series' && vodItem && (
           <div className="mt-6 border-t border-slate-100 pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-base font-bold text-slate-900">Episodes</h2>
@@ -227,8 +227,7 @@ export function WatchPage() {
                 {availableSeasons.map((season) => (
                   <button key={season} type="button" onClick={() => {
                     setSelectedSeason(season);
-                    const first = (vodItem.episodes || []).find((ep) => ep.season === season);
-                    if (first) setSearchParams({ ep: first.id });
+                    setSearchParams({});
                   }} className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${selectedSeason === season ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                     Season {season}
                   </button>
