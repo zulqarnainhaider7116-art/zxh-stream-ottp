@@ -3,45 +3,30 @@ export interface StreamServerOption {
   label: string;
   region: string;
   latencyLabel: string;
-  mode: 'hls' | 'mp4' | 'proxy';
+  mode: 'hls' | 'mp4' | 'proxy' | 'embed';
 }
 
-const viteEnv: Record<string, string | undefined> =
-  typeof import.meta !== 'undefined' && (import.meta as { env?: Record<string, string | undefined> }).env
-    ? (import.meta as { env: Record<string, string | undefined> }).env
-    : {};
-
 export const API_CONFIG = {
-  appName: viteEnv.VITE_APP_NAME || 'ZXH Stream',
+  appName: 'ZXH Stream',
   endpoints: {
     streamProxy: '/api/stream-proxy',
     sportsLive: '/api/sports-live',
     musicSearch: '/api/music-search',
     health: '/api/health',
   },
-  defaultHlsStream: viteEnv.VITE_DEFAULT_HLS_FALLBACK || '',
-  defaultMp4Fallback: viteEnv.VITE_DEFAULT_MP4_FALLBACK || '',
+  defaultHlsStream: '',
+  defaultMp4Fallback: '',
   streamServers: [
-    {
-      id: 'srv-primary-hls',
-      label: 'Alpha Edge HLS',
-      region: 'Global CDN',
-      latencyLabel: '4K Adaptive',
-      mode: 'hls',
-    },
-    {
-      id: 'srv-proxy-relay',
-      label: 'Beta Relay Proxy',
-      region: 'CORS Tunnel',
-      latencyLabel: '1080p Smooth',
-      mode: 'proxy',
-    },
-    {
-      id: 'srv-mp4-direct',
-      label: 'Gamma Direct MP4',
-      region: 'Backup Mirror',
-      latencyLabel: 'Fast Start',
-      mode: 'mp4',
-    },
+    { id: 'vidlink', label: 'Vidlink', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'vidzee', label: 'Vidzee', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'vidrock', label: 'Vidrock', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'vidnest', label: 'Vidnest', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'cinesrc', label: 'CineSRC', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'anyplay', label: 'AnyPlay', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'dynamic', label: 'Dynamic Server', region: 'Auto', latencyLabel: 'Auto select', mode: 'embed' },
+    { id: 'multiembed', label: 'MultiEmbed', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'vidsrcme', label: 'VidSrcMe', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'autoembed', label: 'AutoEmbed', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: '2embed', label: '2Embed', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
   ] as StreamServerOption[],
 };
