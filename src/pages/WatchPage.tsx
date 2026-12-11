@@ -30,6 +30,7 @@ export function WatchPage() {
   const [sportsMatch, setSportsMatch] = useState<SportsMatch | undefined>(() =>
     SPORTS_MATCHES_SEED.find((s) => s.id === id)
   );
+  const [selectedSeason, setSelectedSeason] = useState(1);
 
   useEffect(() => {
     if (type !== 'sports') return;
@@ -59,8 +60,10 @@ export function WatchPage() {
   const liveChannel: LiveChannel | undefined =
     type === 'live' ? LIVE_CHANNELS_CATALOG.find((c) => c.id === id) : undefined;
 
+  const availableSeasons = Array.from(new Set((vodItem?.episodes || []).map((ep) => ep.season))).sort((a, b) => a - b);
+  const seasonEpisodes = (vodItem?.episodes || []).filter((ep) => ep.season === selectedSeason);
   const activeEpisode: EpisodeItem | undefined =
-    vodItem?.episodes?.find((e) => e.id === episodeParam) || vodItem?.episodes?.[0];
+    vodItem?.episodes?.find((e) => e.id === episodeParam) || seasonEpisodes[0] || vodItem?.episodes?.[0];
 
   const isLive = type === 'live' || type === 'sports';
 
@@ -203,11 +206,22 @@ export function WatchPage() {
         {/* Episode Selector for Series */}
         {vodItem?.episodes && vodItem.episodes.length > 0 && (
           <div className="mt-6 border-t border-slate-100 pt-5">
-            <h2 className="font-display text-base font-bold text-slate-900">
-              Episodes
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-base font-bold text-slate-900">Episodes</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                {availableSeasons.map((season) => (
+                  <button key={season} type="button" onClick={() => {
+                    setSelectedSeason(season);
+                    const first = (vodItem.episodes || []).find((ep) => ep.season === season);
+                    if (first) setSearchParams({ ep: first.id });
+                  }} className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${selectedSeason === season ? 'bg-blue-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                    Season {season}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {vodItem.episodes.map((ep) => {
+              {seasonEpisodes.map((ep) => {
                 const isSelected = ep.id === activeEpisode?.id;
                 return (
                   <button
