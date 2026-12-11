@@ -92,3 +92,20 @@ export async function getTmdbDetails(media: 'movie' | 'tv', id: string): Promise
 export function tmdbType(type: MediaType): 'movie' | 'tv' {
   return type === 'series' ? 'tv' : 'movie';
 }
+
+
+export async function getTmdbSeasonEpisodes(id: string, season: number) {
+  if (!/^\\d+$/.test(id)) return [];
+  const response = await fetch(`/api/tmdb/tv/season?id=${encodeURIComponent(id)}&season=${season}`);
+  if (!response.ok) throw new Error('Unable to load this season');
+  const payload = await response.json();
+  return (Array.isArray(payload.episodes) ? payload.episodes : []).map((ep: any) => ({
+    id: `tmdb-${id}-s${season}-e${ep.episode_number}`,
+    season,
+    episode: ep.episode_number,
+    title: ep.name || `Episode ${ep.episode_number}`,
+    durationMinutes: Number(ep.runtime || 0),
+    synopsis: ep.overview || 'No episode synopsis available.',
+    streamUrl: '',
+  }));
+}
