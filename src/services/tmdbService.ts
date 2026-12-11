@@ -64,13 +64,16 @@ export async function getTmdbCollection(
   media: 'movie' | 'tv',
   collection: string,
   genreId?: string,
+  language?: string,
 ): Promise<MediaItem[]> {
   const params = new URLSearchParams();
   const genreMatch = genreId && genreId !== 'All'
     ? Object.entries(GENRES).find(([, name]) => name.toLowerCase() === genreId.toLowerCase())
     : undefined;
-  if (genreMatch && collection === 'discover') params.set('genre', genreMatch[0]);
-  const response = await fetch(`/api/tmdb/${media}/${collection}${params.size ? `?${params}` : ''}`);
+  if (genreMatch) params.set('genre', genreId && genreId.includes(',') ? genreId : genreMatch[0]);
+  if (language) params.set('language', language);
+  const endpoint = genreId || language ? 'discover' : collection;
+  const response = await fetch(`/api/tmdb/${media}/${endpoint}${params.size ? `?${params}` : ''}`);
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(error.error || 'TMDB request failed');
@@ -83,6 +86,27 @@ export async function getTmdbCollection(
       return item.media_type === media;
     })
     .map((item: TmdbMedia) => mapTmdbItem(item, media));
+}
+
+export async function getTmdbRecommendations(media: 'movie' | 'tv', id: string): Promise<MediaItem[]> {
+  if (!/^[0-9]+$/.test(id)) return [];
+  const response = await fetch(`/api/tmdb/${media}/recommendations?id=${encodeURIComponent(id)}`);
+  if (!response.ok) return [];
+  const payload = await response.json();
+  return (Array.isArray(payload.results) ? payload.results : []).map((item: TmdbMedia) => mapTmdbItem(item, media));
+}
+
+export async function searchTmdb(query: string): Promise<MediaItem[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const [movies, series] = await Promise.all([
+    fetch(`/api/tmdb/movie/search?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : { results: [] }),
+    fetch(`/api/tmdb/tv/search?q=${encodeURIComponent(q)}`).then(r => r.ok ? r.json() : { results: [] }),
+  ]);
+  return [
+    ...(Array.isArray(movies.results) ? movies.results.map((item: TmdbMedia) => mapTmdbItem(item, 'movie')) : []),
+    ...(Array.isArray(series.results) ? series.results.map((item: TmdbMedia) => mapTmdbItem(item, 'tv')) : []),
+  ].sort((a,b) => Number(b.imdbScore) - Number(a.imdbScore)).slice(0, 12);
 }
 
 export async function getTmdbDetails(media: 'movie' | 'tv', id: string): Promise<MediaItem | undefined> {
