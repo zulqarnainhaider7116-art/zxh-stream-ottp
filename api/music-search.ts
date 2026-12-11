@@ -16,13 +16,13 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
       return;
     }
     const data = await response.json();
-    const tracks = Array.isArray(data?.results) ? data.results.filter((track: any) => track.trackName && track.artistName).map((track: any) => ({
+    const tracks = Array.isArray(data?.results) ? data.results.filter((track: any) => track.trackName && track.artistName && track.previewUrl).map((track: any) => ({
       id: `itunes-${track.trackId}`,
       title: String(track.trackName),
       artist: String(track.artistName),
       album: String(track.collectionName || 'Single'),
       genre: String(track.primaryGenreName || 'Music'),
-      duration: Math.max(30, Math.round((track.trackTimeMillis || 180000) / 1000)),
+      duration: 30,
       cover: String(track.artworkUrl100 || ''),
       audioUrl: String(track.previewUrl || ''),
     })) : [];
