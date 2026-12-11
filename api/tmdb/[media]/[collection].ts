@@ -38,7 +38,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     res.status(400).json({ error: 'Search query is required.' });
     return;
   }
-  if (collection === 'details' && !/^\\d+$/.test(id)) {
+  if (collection === 'details' && !/^\d+$/.test(id)) {
     res.status(400).json({ error: 'A valid TMDB id is required.' });
     return;
   }
