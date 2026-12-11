@@ -44,7 +44,11 @@ export function MoviesPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">\n          <label htmlFor="movies-collection" className="text-xs font-semibold text-slate-500">Collection</label>\n          <select id="movies-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">\n            <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="now_playing">Now Playing</option><option value="upcoming">Upcoming</option><option value="trending">Trending This Week</option>\n          </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="movies-collection" className="text-xs font-semibold text-slate-500">Collection</label>
+          <select id="movies-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">
+            <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="now_playing">Now Playing</option><option value="upcoming">Upcoming</option><option value="trending">Trending This Week</option>
+          </select>
           <label htmlFor="movies-sort" className="text-xs font-semibold text-slate-500">
             Sort by
           </label>
