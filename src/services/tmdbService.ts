@@ -14,6 +14,8 @@ type TmdbMedia = {
   backdrop_path?: string | null;
   runtime?: number;
   number_of_seasons?: number;
+  imdb_id?: string;
+  external_ids?: { imdb_id?: string | null };
   genres?: Array<{ id: number; name: string }>;
 };
 
@@ -53,6 +55,7 @@ export function mapTmdbItem(item: TmdbMedia, forcedType?: 'movie' | 'tv'): Media
     streamUrl: '',
     fallbackMp4Url: '',
     seasons: item.number_of_seasons,
+    imdbId: item.external_ids?.imdb_id || item.imdb_id || '',
     isTrending: true,
   };
 }
