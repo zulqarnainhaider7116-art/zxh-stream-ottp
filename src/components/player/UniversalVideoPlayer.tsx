@@ -205,7 +205,14 @@ export function UniversalVideoPlayer({
           />
         )}
 
-        {isLoading && resolved.kind !== 'embed' && (
+        {!resolved.url && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/90 p-6 text-center text-white">
+            <p className="font-display text-lg font-bold">Stream not configured</p>
+            <p className="max-w-md text-sm text-slate-300">This title has no authorized playback source connected yet. Add a licensed HLS, MP4, or embed URL to enable playback.</p>
+          </div>
+        )}
+
+        {isLoading && resolved.url && resolved.kind !== 'embed' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px]">
             <div className="flex items-center gap-2.5 rounded-full bg-slate-900/85 px-4 py-2 text-xs font-semibold text-white">
               <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
@@ -228,7 +235,7 @@ export function UniversalVideoPlayer({
           </div>
         )}
 
-        {resolved.kind !== 'embed' && (
+        {resolved.url && resolved.kind !== 'embed' && (
           <div className="absolute inset-x-0 bottom-0">
             <PlayerControls
               isPlaying={isPlaying}
