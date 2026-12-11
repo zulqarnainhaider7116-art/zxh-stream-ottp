@@ -8,7 +8,7 @@ type ApiResponse = {
 const allowedMedia = new Set(['movie', 'tv']);
 const allowedCollections = new Set([
   'popular', 'top_rated', 'now_playing', 'upcoming', 'trending',
-  'airing_today', 'on_the_air', 'search', 'discover', 'details', 'season',
+  'airing_today', 'on_the_air', 'search', 'discover', 'details', 'season', 'recommendations',
 ]);
 
 function one(value: string | string[] | undefined): string {
@@ -43,7 +43,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     res.status(400).json({ error: 'A valid TV id and season number are required.' });
     return;
   }
-  if (collection === 'details' && !/^\d+$/.test(id)) {
+  if ((collection === 'details' || collection === 'recommendations') && !/^\d+$/.test(id)) {
     res.status(400).json({ error: 'A valid TMDB id is required.' });
     return;
   }
@@ -55,6 +55,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
   if (collection === 'season') endpoint = `tv/${id}/season/${seasonNumber}`;
   else if (collection === 'details') endpoint = `${media}/${id}`;
+  else if (collection === 'recommendations') endpoint = `${media}/${id}/recommendations`;
   else if (collection === 'trending') endpoint = 'trending/all/week';
   else if (collection === 'search') endpoint = `search/${media}`;
   else if (collection === 'discover') endpoint = `discover/${media}`;
@@ -63,6 +64,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const params = new URLSearchParams({ api_key: apiKey, language: 'en-US', page: '1' });
   if (query) params.set('query', query);
   if (genre) params.set('with_genres', genre);
+  const language = one(req.query.language).trim();
+  if (/^[a-z]{2,3}$/.test(language)) params.set('with_original_language', language);
   if (collection === 'details') params.set('append_to_response', 'external_ids');
   if (collection === 'discover') params.set('sort_by', 'popularity.desc');
 
