@@ -214,6 +214,7 @@ async function startServer() {
     const params = new URLSearchParams({ api_key: apiKey, language: 'en-US', page: '1' });
     if (query) params.set('query', query);
     if (genre) params.set('with_genres', genre);
+    if (collection === 'details') params.set('append_to_response', 'external_ids');
     try {
       const upstream = await fetch(`https://api.themoviedb.org/3/${endpoint}?${params}`, {
         signal: AbortSignal.timeout(8000),
