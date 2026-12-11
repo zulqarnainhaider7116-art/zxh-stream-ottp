@@ -1,0 +1,16 @@
+{
+  "name": "ZXH Stream",
+  "short_name": "ZXH Stream",
+  "description": "All-in-one Daylight Cinema OTT streaming platform for Movies, TV Series, Live TV, Live Sports, and Music.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F6FA",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icons/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ZXH Stream",
+  "description": "All-in-one Daylight Cinema OTT streaming platform for Movies, TV Series, Live TV, Live Sports, and Music.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
