@@ -34,7 +34,13 @@ export function SeriesPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">\n        <label htmlFor="series-collection" className="text-xs font-semibold text-slate-500">Collection</label>\n        <select id="series-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">\n          <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="airing_today">Airing Today</option><option value="on_the_air">On The Air</option>\n        </select>\n      </div>\n      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="series-collection" className="text-xs font-semibold text-slate-500">Collection</label>
+        <select id="series-collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs">
+          <option value="popular">Popular</option><option value="top_rated">Top Rated</option><option value="airing_today">Airing Today</option><option value="on_the_air">On The Air</option>
+        </select>
+      </div>
+      <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
         {genres.map((genre) => (
           <button
             key={genre}
