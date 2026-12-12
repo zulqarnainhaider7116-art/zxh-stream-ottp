@@ -17,6 +17,7 @@ export const API_CONFIG = {
   defaultHlsStream: '',
   defaultMp4Fallback: '',
   streamServers: [
+    { id: 'vidrift', label: 'Hindi Dubbed', region: 'Hindi', latencyLabel: 'Dubbed', mode: 'embed' },
     { id: 'vidlink', label: 'Server 1', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'vidzee', label: 'Server 2', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'vidrock', label: 'Server 3', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
@@ -28,6 +29,5 @@ export const API_CONFIG = {
     { id: 'vidsrcme', label: 'Server 9', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'autoembed', label: 'Server 10', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: '2embed', label: 'Server 11', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
-    { id: 'vidrift', label: 'Hindi Dubbed', region: 'Hindi', latencyLabel: 'Dubbed', mode: 'embed' },
   ] as StreamServerOption[],
 };
