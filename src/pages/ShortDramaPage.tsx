@@ -55,7 +55,7 @@ export function ShortDramaPage() {
       if (!response.ok) throw new Error(payload?.error || 'This episode has no playable stream.');
       const value = payload?.data || payload?.result || payload;
       const url = value?.url || value?.playUrl || value?.play_url || value?.videoUrl || value?.video_url || value?.m3u8 || '';
-      if (!/^https?:\\/\\//i.test(url)) throw new Error('The provider did not return a direct playback URL.');
+      if (typeof url !== 'string' || !url.startsWith('https://') && !url.startsWith('http://')) throw new Error('The provider did not return a direct playback URL.');
       setPlaying(url);
     } catch (e) { setError(e instanceof Error ? e.message : 'Playback unavailable.'); }
     finally { setEpisodeBusy(false); }
