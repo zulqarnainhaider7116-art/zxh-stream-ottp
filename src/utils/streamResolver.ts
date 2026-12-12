@@ -33,7 +33,9 @@ export function buildProviderUrl(serverId: string, id: string, type: MediaType, 
     case 'multiembed': return `https://multiembed.mov/?video_id=${id}&tmdb=1${tv ? `&s=${s}&e=${e}` : ''}`;
     case 'vidsrcme': return tv ? `https://vidsrcme.su/embed/tv/${id}/${s}/${e}` : `https://vidsrcme.su/embed/movie/${id}`;
     case 'vidrift': {
-      if (!tv) return '';
+      // Vidrift's supplied endpoint is TV-only. Use the compatible general embed for movies
+      // rather than returning an empty URL and showing "Stream not configured".
+      if (!tv) return movie('https://vidlink.pro');
       const params = new URLSearchParams({ color: 'ffffff', brand: 'ThugTv', hide: 'episodes', t: '49', startTime: '49', startAt: '49', progress: '4' });
       return `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${params.toString()}`;
     }
