@@ -18,6 +18,7 @@ export const API_CONFIG = {
   defaultMp4Fallback: '',
   streamServers: [
     { id: 'vidrift', label: 'Hindi Dubbed', region: 'Hindi', latencyLabel: 'Dubbed', mode: 'embed' },
+    { id: 'thugtv', label: 'ThugTV', region: 'Global', latencyLabel: 'Auto fallback', mode: 'embed' },
     { id: 'vidlink', label: 'Server 1', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'vidzee', label: 'Server 2', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'vidrock', label: 'Server 3', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
