@@ -32,6 +32,11 @@ export function buildProviderUrl(serverId: string, id: string, type: MediaType, 
     case 'anyplay': return tv ? `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}` : `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}`;
     case 'multiembed': return `https://multiembed.mov/?video_id=${id}&tmdb=1${tv ? `&s=${s}&e=${e}` : ''}`;
     case 'vidsrcme': return tv ? `https://vidsrcme.su/embed/tv/${id}/${s}/${e}` : `https://vidsrcme.su/embed/movie/${id}`;
+    case 'vidrift': {
+      if (!tv) return '';
+      const params = new URLSearchParams({ color: 'ffffff', brand: 'ThugTv', hide: 'episodes', t: '49', startTime: '49', startAt: '49', progress: '4' });
+      return `https://embed.vidrift.net/embed/tv/${id}/${s}/${e}?${params.toString()}`;
+    }
     case 'autoembed': return imdbId ? (tv ? `https://autoembed.co/tv/imdb/${imdbId}-${s}-${e}` : `https://autoembed.co/movie/imdb/${imdbId}`) : '';
     case '2embed': return imdbId ? (tv ? `https://www.2embed.cc/embedtv/${imdbId}&s=${s}&e=${e}` : `https://www.2embed.cc/embed/${imdbId}`) : '';
     // The dynamic resolver uses the legacy XURVYNA API route.
