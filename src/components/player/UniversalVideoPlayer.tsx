@@ -56,6 +56,9 @@ export function UniversalVideoPlayer({
     [continueWatching, mediaId]
   );
 
+  const isThugTv = activeServerId === 'thugtv' && (mediaType === 'movie' || mediaType === 'series');
+  const thugTvResume = isThugTv && (savedEntry?.progressSeconds || 0) > 30 ? savedEntry!.progressSeconds : 0;
+
   const resolved = useMemo(
     () =>
       resolvePlaybackStream({
@@ -112,9 +115,31 @@ export function UniversalVideoPlayer({
     return () => controller.abort();
   }, [activeServerId, mediaId, mediaType, title, season, episode]);
 
-  const playback = activeServerId === 'dynamic'
+  const playback = isThugTv
+    ? { ...resolvePlaybackStream({ serverId: 'thugtv', mediaId, mediaType, season, episode }), url: resolvePlaybackStream({ serverId: 'thugtv', mediaId, mediaType, season, episode }).url + (thugTvResume ? `&t=${thugTvResume}` : ''), kind: 'embed' as const, proxied: false, serverId: 'thugtv' }
+    : activeServerId === 'dynamic'
     ? { url: dynamicUrl, kind: dynamicUrl ? detectStreamKind(dynamicUrl) : 'embed' as const, proxied: false, serverId: activeServerId }
     : resolved;
+
+  useEffect(() => {
+    if (!isThugTv) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://embed.thugtv.cc') return;
+      const msg = event.data;
+      if (!msg || msg.source !== 'thugtv' || String(msg.tmdbId) !== mediaId) return;
+      const expectedType = mediaType === 'series' ? 'tv' : 'movie';
+      if (msg.mediaType !== expectedType) return;
+      if ((msg.type === 'progress' || msg.type === 'pause' || msg.type === 'ended') && Number.isFinite(msg.currentTime) && Number.isFinite(msg.duration)) {
+        saveWatchProgress({
+          id: mediaId, type: mediaType, title, subtitle, poster, backdrop,
+          progressSeconds: msg.type === 'ended' ? 0 : Math.floor(msg.currentTime),
+          durationSeconds: Math.floor(msg.duration),
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [isThugTv, mediaId, mediaType, title, subtitle, poster, backdrop, saveWatchProgress]);
 
   const { levels, currentLevel, selectQuality, isLoading, error } = useHlsStream({
     videoRef,
@@ -251,7 +276,9 @@ export function UniversalVideoPlayer({
           <iframe
             src={playback.url}
             title={title}
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
             allowFullScreen
+            referrerPolicy={isThugTv ? 'origin' : undefined}
             className="h-full w-full border-0"
           />
         ) : (
