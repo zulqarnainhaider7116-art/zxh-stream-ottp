@@ -28,5 +28,6 @@ export const API_CONFIG = {
     { id: 'vidsrcme', label: 'Server 9', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: 'autoembed', label: 'Server 10', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
     { id: '2embed', label: 'Server 11', region: 'Global', latencyLabel: 'Adaptive', mode: 'embed' },
+    { id: 'vidrift', label: 'Hindi Dubbed', region: 'Hindi', latencyLabel: 'Dubbed', mode: 'embed' },
   ] as StreamServerOption[],
 };
