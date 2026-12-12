@@ -32,6 +32,12 @@ export function buildProviderUrl(serverId: string, id: string, type: MediaType, 
     case 'anyplay': return tv ? `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}/${s}/${e}` : `https://anyplay.stream/embed/movie/68ca4cf7203ee8afe6ee44cf/${id}`;
     case 'multiembed': return `https://multiembed.mov/?video_id=${id}&tmdb=1${tv ? `&s=${s}&e=${e}` : ''}`;
     case 'vidsrcme': return tv ? `https://vidsrcme.su/embed/tv/${id}/${s}/${e}` : `https://vidsrcme.su/embed/movie/${id}`;
+    case 'thugtv': {
+      const params = new URLSearchParams({ color: 'ffffff', theme: 'glass', quality: 'auto', autonext: '1' });
+      return tv
+        ? `https://embed.thugtv.cc/tv/${id}/${s}/${e}?${params.toString()}`
+        : `https://embed.thugtv.cc/movie/${id}?${params.toString()}`;
+    }
     case 'vidrift': {
       // Vidrift's supplied endpoint is TV-only. Use the compatible general embed for movies
       // rather than returning an empty URL and showing "Stream not configured".
